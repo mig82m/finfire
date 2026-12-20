@@ -170,6 +170,8 @@ label.switch{display:flex;align-items:center;justify-content:space-between;gap:1
 .switch input:checked{background:var(--dep)}
 .switch input:checked::before{transform:translateX(20px)}
 @media (prefers-reduced-motion:reduce){.switch input,.switch input::before{transition:none}}
+/* Schieberegler schmaler: weniger Platz zum Verstellen beim Scrollen */
+input[type=range]{display:block;width:60%!important;max-width:240px;margin-left:auto!important;margin-right:auto!important}
 </style>
 <main>
 <h1>Rechner</h1>
@@ -179,13 +181,13 @@ label.switch{display:flex;align-items:center;justify-content:space-between;gap:1
   <label><input type="radio" name="z" id="zl" value="33280" checked> Ledig <span class="cap">(AHV CHF 33’280/Jahr)</span> <span class="warn" id="wl" hidden><b aria-hidden="true">!</b> (AHV-Rente evtl. tiefer als maximale Vollrente)</span></label>
   <label><input type="radio" name="z" id="zv" value="49920"> Verheiratet <span class="cap">(AHV CHF 49’920/Jahr)</span> <span class="warn" id="wv" hidden><b aria-hidden="true">!</b> (AHV-Rente evtl. tiefer als maximale Vollrente)</span></label>
  </fieldset>
- <div class="field"><label for="e">Total Monatslohn (netto, vor Steuern)</label><div class="box"><input type="number" id="e" min="0" max="1000000" step="100" value="6000"><span>CHF</span></div><input type="range" id="er" min="0" max="25000" step="100" value="6000" aria-label="Einkommen Regler">
+ <div class="field"><label for="e">Total Monatslohn (netto, vor Steuern)</label><div class="box"><input type="number" id="e" min="0" max="1000000" step="1" value="6000"><span>CHF</span></div><input type="range" id="er" min="0" max="25000" step="1000" value="6000" aria-label="Einkommen Regler">
   <label class="cap" for="n1"><span id="n1lbl">Auszahlung</span></label><select id="n1"><option value="12">12 Monatslöhne</option><option value="13">13 Monatslöhne</option></select><div class="cap" id="yearinc"></div><div class="cap small" id="medinfo" aria-live="polite">Nach Bestätigung des Wohnorts wird das Medianeinkommen vorgeschlagen (Stand der Zahl: Jahr 2015).</div><div class="cap small" style="margin-top:6px">Den Bruttolohn für ein Profil schätzt <a href="https://www.salarium.bfs.admin.ch/" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">Salarium ›</a>, der statistische Lohnrechner des BFS. Das Nettoeinkommen ist tiefer als der Bruttolohn.</div></div>
  
  <div class="field"><label for="konf" id="konflbl">Konfession</label><select id="konf"><option value="roman">Römisch-katholisch</option><option value="protestant">Reformiert</option><option value="other" selected>Andere / keine</option></select></div>
  <div class="field married" hidden><label for="konf2">Konfession Person 2</label><select id="konf2"><option value="roman">Römisch-katholisch</option><option value="protestant">Reformiert</option><option value="other" selected>Andere / keine</option></select></div>
- <div class="field married" hidden><label for="e2">davon Einkommen Person 2 pro Monat (netto)</label><div class="box"><input type="number" id="e2" min="0" max="1000000" step="100" value="0"><span>CHF</span></div><label class="cap" for="n2">Auszahlung Person 2</label><select id="n2"><option value="12">12 Monatslöhne</option><option value="13">13 Monatslöhne</option></select></div>
- <div class="field"><label class="check"><input type="checkbox" id="pk1" checked> <span id="pk1lbl">PK vorhanden</span></label><label class="check married" hidden><input type="checkbox" id="pk2" checked> Person 2: PK vorhanden</label></div>
+ <div class="field married" hidden><label for="e2">davon Einkommen Person 2 pro Monat (netto)</label><div class="box"><input type="number" id="e2" min="0" max="1000000" step="1" value="0"><span>CHF</span></div><label class="cap" for="n2">Auszahlung Person 2</label><select id="n2"><option value="12">12 Monatslöhne</option><option value="13">13 Monatslöhne</option></select></div>
+ <div class="field"><label class="check"><input type="checkbox" id="pk1" checked> <span id="pk1lbl">PK vorhanden</span></label><label class="check married" hidden><input type="checkbox" id="pk2" checked> Person 2: PK vorhanden</label><details class="cap small" style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Hinweis zur PK-Erfassung</summary><div style="margin-top:6px">PK-Werte sind nur erfassbar, wenn «PK vorhanden» aktiv ist. Ist die Option ausgeschaltet, werden der PK-Abschnitt und die PK-Erfassung dieser Person ausgeblendet; es bleibt nur das Freizügigkeitsvermögen erfassbar.</div></details></div>
  <div class="field"><label class="switch" for="pkon"><span>PK-Berechnung einrechnen</span><input type="checkbox" role="switch" id="pkon" checked></label></div>
  <div class="field" id="pkin">
   <h3 class="pkh">Pensionskasse <span class="cap" id="pkwho"></span></h3>
@@ -196,9 +198,9 @@ label.switch{display:flex;align-items:center;justify-content:space-between;gap:1
   <div id="pkbruBox" hidden><label for="pkbru">Bruttojahreslohn (AHV-Lohn)</label><div class="box"><input type="number" id="pkbru" min="0" max="5000000" step="1000" value="95000"><span>CHF</span></div></div>
   <label for="pksoz">Sozialabzüge AHV/IV/EO + ALV</label><div class="box"><input type="number" id="pksoz" min="0" max="20" step="0.05" value="6.4"><span>%</span></div><div class="cap small">5.3 % AHV/IV/EO + 1.1 % ALV = 6.4 %. Die ALV (1.1 %) wird nur bis zu einem AHV-Lohn von CHF 148’200 abgezogen.</div>
   <label for="pkpen">Pensum</label><div class="box"><input type="number" id="pkpen" min="1" max="100" step="5" value="100"><span>%</span></div>
-  <fieldset id="pkkaBox" hidden><legend>Koordinationsabzug bei Teilzeit</legend><label><input type="radio" name="pkkam" value="fix" checked> Fix (voll)</label><label><input type="radio" name="pkkam" value="pen"> Pensumbereinigt (Abzug und Schwelle × Pensum)</label></fieldset>
+  <fieldset id="pkkaBox" hidden><legend>Koordinationsabzug bei Teilzeit</legend><label><input type="radio" name="pkkam" value="fix" checked> Fix (voll)</label><label><input type="radio" name="pkkam" value="pen"> Pensumbereinigt (Abzug und Schwelle × Pensum)</label><label><input type="radio" name="pkkam" value="none"> Ohne Koordinationsabzug</label></fieldset>
   <label for="pkbd">Geburtsdatum</label><input type="date" id="pkbd" value="1980-06-15">
-  <label for="pkag0">Altersguthaben heute</label><div class="box"><input type="number" id="pkag0" min="0" max="10000000" step="1000" value="250000"><span>CHF</span></div>
+  <label for="pkag0">Altersguthaben heute</label><div class="box"><input type="number" id="pkag0" min="0" max="10000000" step="1" value="250000"><span>CHF</span></div>
   <label for="pkz">Verzinsung PK</label><div class="box"><input type="number" id="pkz" min="-5" max="10" step="0.05" value="1.5"><span>%</span></div>
   <label>Sparbeiträge nach Alter (% versicherter Lohn)</label>
   <table class="pksk"><thead><tr><th>Alter</th><th>AN %</th><th>AG %</th></tr></thead><tbody id="pkskb"></tbody></table>
@@ -218,9 +220,9 @@ label.switch{display:flex;align-items:center;justify-content:space-between;gap:1
  <div class="field need" aria-live="polite"><span class="cap">Steuern im Ruhestand: Einkommenssteuer</span><b id="rtax">–</b><span class="cap" id="rtaxinfo"></span>
   <div id="ktaxbox" hidden><span class="cap">Kapitalleistungssteuer auf PK-Kapital (einmalig)</span><b id="ktax">–</b><span class="cap" id="ktaxinfo"></span></div>
   <label class="check"><input type="checkbox" id="st" checked> Ruhestandssteuern in der Prognose berücksichtigen</label></div>
- <div class="field"><label for="v">Vermögen bei Planungsstart</label><div class="box"><input type="number" id="v" min="0" max="10000000" step="1000" value="0"><span>CHF</span></div><input type="range" id="vr" min="0" max="1000000" step="5000" value="0" aria-label="Startvermögen Regler"><div class="cap small" id="vinfo" aria-live="polite">Nach Bestätigung des Wohnorts wird der steuerfreie Vermögensbetrag vorgeschlagen.</div></div>
- <div class="field"><label class="switch" for="fzon"><span>Freizügigkeitsvermögen vorhanden</span><input type="checkbox" role="switch" id="fzon"></label><div id="fzbox" hidden style="margin-top:14px"><label for="fz1" id="fz1lbl">Freizügigkeitsvermögen heute</label><div class="box"><input type="number" id="fz1" min="0" max="20000000" step="1000" value="0"><span>CHF</span></div>
-  <div class="married" hidden><label class="cap" for="fz2">Freizügigkeitsvermögen Person 2</label><div class="box"><input type="number" id="fz2" min="0" max="20000000" step="1000" value="0"><span>CHF</span></div></div>
+ <div class="field"><label for="v">Vermögen bei Planungsstart</label><div class="box"><input type="number" id="v" min="0" max="10000000" step="1" value="0"><span>CHF</span></div><input type="range" id="vr" min="0" max="1000000" step="10000" value="0" aria-label="Startvermögen Regler"><div class="cap small" id="vinfo" aria-live="polite">Nach Bestätigung des Wohnorts wird der steuerfreie Vermögensbetrag vorgeschlagen.</div></div>
+ <div class="field"><label class="switch" for="fzon"><span>Freizügigkeitsvermögen vorhanden</span><input type="checkbox" role="switch" id="fzon"></label><div id="fzbox" hidden style="margin-top:14px"><label for="fz1" id="fz1lbl">Freizügigkeitsvermögen heute</label><div class="box"><input type="number" id="fz1" min="0" max="20000000" step="1" value="0"><span>CHF</span></div>
+  <div class="married" hidden><label class="cap" for="fz2">Freizügigkeitsvermögen Person 2</label><div class="box"><input type="number" id="fz2" min="0" max="20000000" step="1" value="0"><span>CHF</span></div></div>
   <label class="cap" for="fzz">Verzinsung Freizügigkeit</label><div class="box"><input type="number" id="fzz" min="-5" max="10" step="0.1" value="1"><span>%</span></div>
   <div class="cap small" id="fzinfo" aria-live="polite"></div></div></div>
  <div class="field"><label for="m">Monatlicher Sparbetrag heute</label><div class="box"><input type="number" id="m" min="0" max="100000" step="50" value="2000"><span>CHF</span></div><input type="range" id="mr" min="0" max="5000" step="50" value="2000" aria-label="Sparbetrag Regler">
@@ -297,6 +299,12 @@ label.switch{display:flex;align-items:center;justify-content:space-between;gap:1
 </section>
 <p class="note">Annahmen: Das Startvermögen ist ab heute zur jährlichen Rendite angelegt. Einzahlung jeweils am Monatsende, Rendite als effektiver Jahreszins (monatlich umgerechnet) und über die ganze Laufzeit konstant. Verbrauch = Einkommen minus Sparbetrag, Bezug am Monatsanfang, gezählt werden voll gedeckte Monate. Die AHV (Jahresbetrag durch 12) läuft ab Beginn des Verbrauchs; bei Verheirateten gelten Einkommen und Sparbetrag für den Haushalt. Die Ausgaben steigen ab heute mit der Inflation; die AHV wird ab heute alle zwei Jahre mit derselben Inflation erhöht (nie gesenkt; vereinfacht, effektiv gilt der Mischindex); das Einkommen bleibt nominal konstant. Die Sparrate ist Einkommen minus Ausgaben und sinkt damit bei Inflation; ist sie negativ, wird aus dem Vermögen bezogen (nie unter 0), alle Beträge sind nominal. Pensionskasse (je Person; bei Verheirateten zwei Rechner, BVG-Grenzbeträge für beide gleich): Bruttolohn aus dem Nettoeinkommen zurückgerechnet (12 oder 13 Monatslöhne, Tabelle «pro Monat» als Durchschnitt; ohne Risikobeiträge, NBU, KTG, ALV 1.1 % nur bis CHF 148’200 (Stand 2026, für 2027 keine Änderung bestätigt)), versicherter Lohn mit den BVG-Grenzbeträgen 2027, Sparbeiträge nach Altersstufe, Hochrechnung mit konstantem Lohn und Zins bis Ende des Monats, in dem 65 erreicht wird. Die PK-Rente läuft nominal ab 65 ohne Teuerungsausgleich; das PK-Kapital fliesst mit 65 netto nach Kapitalleistungssteuer ins Vermögen. Freizügigkeitsvermögen: Verzinsung gemäss Eingabe, Auszahlung mit 65 (ohne PK-Rechnung bei Verbrauchsbeginn), nicht vermögenssteuerpflichtig, mit Kapitalleistungssteuer; es zählt nicht zur Endsumme, sondern ab Auszahlung bzw. Verbrauchsbeginn zum Vermögen. PK-Guthaben und PK-Sparbeiträge werden steuerlich nicht erfasst: das Einkommen gilt als Nettolohn nach PK-Abzug, das Guthaben ist nicht vermögenssteuerpflichtig. Reglement der Pensionskasse geht vor. Ohne Gebühren. Die Vermögensgrafik zeigt höchstens 60 Verbrauchsjahre, die Grafik Einnahmen und Ausgaben die Ansparphase plus die gewünschte Verbrauchsdauer (Monatsmittel je Jahr). Jahreslohn = Monatslohn mal 12 oder 13; Verbrauch und Sparbetrag rechnen mit dem Monatsdurchschnitt (Jahreslohn durch 12). Steuerrückstellung Erwerbsphase: Steuerjahr 2026, Standardabzüge, Alter 40, keine Kinder, 3a-Abzug nur bei markierter Einzahlung: mit PK höchstens CHF 7’373, ohne PK 20 % des Nettoeinkommens, höchstens CHF 36’864 (Höchstbeträge 2027); Vermögenssteuer auf dem Vermögen bei Planungsstart. Die Steuern sind Teil der Ausgaben, die Sparrate bleibt gleich. Ruhestand: Einkommenssteuer auf AHV plus PK-Rente bzw. auf die AHV, ohne besondere Rentner- und Altersabzüge; Vermögenssteuer separat über die ganze Planungsdauer (Anzeige im Budget und Grafik «Steuern pro Jahr» im Output): auf dem Vermögen am Jahresende ohne PK und Freizügigkeit, Tarife und Freibeträge nicht an die Teuerung angepasst, Beträge nominal, nicht in der Prognose berücksichtigt (die Einkommenssteuer der Erwerbsphase bleibt konstant; im Ruhestand wird sie jedes Jahr auf dem nominalen Einkommen aus AHV, PK-Rente und steuerbarem Vermögensertrag berechnet); in heutiger Kaufkraft berechnet (Annahme: Tarife werden der Teuerung angepasst) und real konstant gehalten. In der Prognose ersetzt sie die heutige Einkommenssteuer (abschaltbar). Kapitalleistungssteuer: Alter 65, PK-Kapital und Freizügigkeit, Bezüge im selben Kalenderjahr zusammengerechnet (inkl. der 3a-Bezüge aus der Staffelung: bis 6 Gefässe pro Person, Bezug mit Alter 60 bis 65, Rendite 3 % bei über 5 Jahren Anlagedauer, sonst 0.5 %, Einzahlungslimite 7’258 im Jahr 2026 und 7’373 ab 2027; das 3a-Geld liegt ausserhalb des freien Vermögens und kommt netto nach Kapitalleistungssteuer dazu), ohne Einkaufssperrfristen; in TI und VS kann das Geschlecht den Betrag ändern. Engine: devbrains-com/swisstaxcalculator (MIT), Steuerdaten: ESTV, Ortschaften: swisstopo. Einkommensvorschlag: Median des steuerbaren Einkommens aller Steuerpflichtigen der Gemeinde 2015 (inkl. Rentner; ESTV via SRF Data, CC BY-SA 4.0, github.com/srfdata/2019-02-steuern), mit Standardabzügen auf den Nettolohn zurückgerechnet. Modellrechnung, keine Garantie. Keine Anlage-, Steuer- oder Rechtsberatung. Massgebend sind die Reglemente der Vorsorgeeinrichtungen und die Veranlagung der Steuerbehörden.</p>
 </main>
+<script>
+/* Memory: Speicher im Browser ist beim Start immer AUS; solange aus, werden Eingaben weder gelesen noch geschrieben */
+(()=>{window.__mem=false;const P=Storage.prototype,g=P.getItem,w=P.setItem,gated=k=>/^(spar-pk2?-v1|spar-app-auto-state-v1|spar-uws-prev-v1.*)$/.test(k);
+P.getItem=function(k){return gated(k)&&!window.__mem?null:g.call(this,k)};
+P.setItem=function(k,v){if(gated(k)&&!window.__mem)return;return w.call(this,k,v)}})();
+</script>
 <script>
 /* Schalter Freizügigkeitsvermögen: aus = Eingaben ausgeblendet und mit 0 gerechnet; ein = vorherige Werte wieder da */
 (()=>{const on=document.getElementById("fzon"),box=document.getElementById("fzbox"),f=["fz1","fz2"].map(i=>document.getElementById(i)),saved={};
@@ -8797,7 +8805,7 @@ async function taxes(){
  const year12=annual(),total=year12.total,inc=total/12,incomes=year12.incomes;
  $("yearinc").textContent=`Jahreslohn netto ${chf(total)}, Durchschnitt ${chf(inc)} pro Monat.`;
  $("fz1lbl").textContent=married?"Freizügigkeitsvermögen Person 1":"Freizügigkeitsvermögen heute";
- $("fzinfo").textContent=`Nicht vermögenssteuerpflichtig. Auszahlung ${$("pkon").checked&&$("pk1").checked?"mit 65 (Geburtsdatum im PK-Rechner)":"bei Verbrauchsbeginn"}, mit Kapitalleistungssteuer.`;
+ {const w=k=>$("pkon").checked&&$("pk"+k).checked?"mit 65 (Geburtsdatum im PK-Rechner)":"bei Verbrauchsbeginn (keine PK)";$("fzinfo").textContent=`Nicht vermögenssteuerpflichtig. Auszahlung ${married?`Person 1 ${w(1)}, Person 2 ${w(2)}`:w(1)}, mit Kapitalleistungssteuer.`}
  $("n1lbl").textContent=married?"Auszahlung Person 1":"Auszahlung";
  // mit PK der Höchstbetrag (höchstens das Einkommen), ohne PK 20 % des Nettoeinkommens
  const pk=[$("pk1").checked,$("pk2").checked],max3=incomes.map((v,i)=>pk[i]?Math.min(A3,v):Math.min(Math.round(v*.2),A3OHNE)),two=married&&incomes.every(v=>v>0),opt=$("a2").options[2];
@@ -8864,7 +8872,7 @@ BANDS.forEach((b,i)=>{
 G("pkreset").addEventListener("click",()=>{SK.forEach(r=>r[2]=0);paint();update()});
 const band=a=>BANDS.findIndex(b=>a>=b[0]&&a<=b[1]);
 const rate=a=>{const i=band(a);return i<0?[0,0]:[SK[i][0],SK[i][1]]};
-function model(B,p){const A=B*p.m,fac=(p.pen<100&&p.kam==="pen")?p.pen/100:1,KA=p.ka*fac,ES=p.es*fac;let VL=0;if(A>=ES){const L=p.cap?Math.min(A,p.max):A;VL=Math.max(L-KA,p.mink)}const alv=Math.min(1.1,p.soz),pkM=VL*p.pk/100/12,sozM=B*(p.soz-alv)/100+Math.min(A,148200)/12*alv/100;return{A,KA,ES,VL,pkM,sozM,net:B-sozM-pkM,fac}}
+function model(B,p){const A=B*p.m,fac=(p.pen<100&&p.kam==="pen")?p.pen/100:1,KA=(p.pen<100&&p.kam==="none")?0:p.ka*fac,ES=p.es*fac;let VL=0;if(A>=ES){const L=p.cap?Math.min(A,p.max):A;VL=Math.max(L-KA,p.mink)}const alv=Math.min(1.1,p.soz),pkM=VL*p.pk/100/12,sozM=B*(p.soz-alv)/100+Math.min(A,148200)/12*alv/100;return{A,KA,ES,VL,pkM,sozM,net:B-sozM-pkM,fac}}
 function calc(){
  const married=$("zv").checked,on=$("pkon").checked&&(k?married&&$("pk2").checked:$("pk1").checked);
  G("pkin").hidden=!on;G("pkout").hidden=!on;G("pkh1").hidden=!married;
@@ -8884,7 +8892,7 @@ function calc(){
  G("pkB").textContent=chf(r.A);
  G("pkBd").textContent=mode==="bru"?`netto ${chf(r.net)} pro Monat`:`aus netto ${chf(raw)} pro Monat (${n} ×)`;
  G("pkVL").textContent=chf(r.VL);
- G("pkVLd").textContent=r.VL?`Koordinationsabzug ${chf(r.KA)}${r.fac<1?` (× ${pen} %)`:" (fix)"}`:`unter Eintrittsschwelle ${chf(r.ES)}`;
+ G("pkVLd").textContent=r.VL?`Koordinationsabzug ${chf(r.KA)}${r.KA===0?" (ohne Koordinationsabzug)":r.fac<1?` (× ${pen} %)`:" (fix)"}`:`unter Eintrittsschwelle ${chf(r.ES)}`;
  const rows=[["Bruttolohn",B,r.A],[`− Sozialabzüge ${p.soz} % (ALV nur bis 148’200)`,-r.sozM,-r.sozM*12],[`− PK-Sparbeitrag AN ${p.pk} %${bi>=0?` (Stufe ${BANDS[bi].join("–")})`:""}`,-r.pkM,-r.pkM*12],["Nettolohn",r.net,r.net*12]];
  G("pktb").innerHTML=rows.map((x,i)=>`<tr${i===3?' class="tot"':""}><td>${x[0]}</td><td>${num(x[1])}</td><td>${num(x[2])}</td></tr>`).join("");
  if(r.VL&&r.VL===p.mink&&r.A-r.KA<p.mink)W.push(`Koordinierter Lohn auf Minimum ${chf(p.mink)} angehoben.`);
@@ -9216,19 +9224,19 @@ const $=id=>document.getElementById(id),AK="spar-app-auto-v1",SK="spar-app-auto-
 if(!pg)return;
 const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},rm=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const f=document.createElement("div");f.className="field";
-f.innerHTML='<label class="switch" for="keep"><span>Eingaben nach dem Verlassen behalten</span><input type="checkbox" role="switch" id="keep" checked></label><div class="cap small" id="keepinfo" style="margin-top:6px" aria-live="polite"></div>';
+f.innerHTML='<label class="switch" for="keep"><span>Eingaben nach dem Verlassen behalten</span><input type="checkbox" role="switch" id="keep"></label><div class="cap small" id="keepinfo" style="margin-top:6px" aria-live="polite"></div><details class="cap small" id="memnote" style="margin-top:8px;border-left:3px solid var(--brand,#e2001a);padding-left:10px"><summary style="cursor:pointer;font-weight:600">Hinweis zu Memory und Datenschutz</summary><div style="margin-top:6px"><b>Hinweis zu Memory:</b> Bei den Grunddaten kannst du Memory ein- oder ausschalten. Memory ist bei jedem Start ausgeschaltet. <b>Datenschutz:</b> Diese Seite wird über eine Umleitung von hostpoint.ch von github.com geladen. Die erfassten Daten verlassen dadurch das Land. Ich selber erfasse und speichere keine Daten.</div></details>';
 const h=pg.querySelector("h2");if(h)h.after(f);else pg.prepend(f);
 const keep=$("keep"),info=$("keepinfo");
-if(rd(AK)==="0")keep.checked=false;
+keep.checked=false;window.__mem=false;
 const fields=()=>[...document.querySelectorAll("main input, main select, main textarea")].filter(e=>e.id!=="keep"&&!(e.closest&&e.closest(".pksk"))&&!/_txt$/.test(e.id));
 const fire=e=>{e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))};
 const collect=()=>{const s={};for(const e of fields()){if(e.type==="radio"){if(e.checked)s["r:"+e.name]=e.value}else if(e.type==="checkbox"){if(e.id)s["c:"+e.id]=e.checked}else if(e.id)s["v:"+e.id]=e.value}return s};
 let ok=true,tm=0;
-const say=()=>{info.textContent=keep.checked?(ok?"Ein: Deine Eingaben werden automatisch in diesem Browser gespeichert und beim nächsten Öffnen wiederhergestellt.":"Ein, aber der Browser blockiert den Speicher: Die Eingaben können nicht behalten werden."):"Aus: Beim nächsten Öffnen startet der Rechner wieder leer bzw. mit den Standardwerten."};
+const say=()=>{info.textContent=keep.checked?(ok?"Ein: Deine Eingaben werden in diesem Browser gespeichert. Beim nächsten Öffnen ist Memory wieder aus; zum Laden der gespeicherten Werte Memory einschalten.":"Ein, aber der Browser blockiert den Speicher: Die Eingaben können nicht behalten werden."):"Aus (Standard bei jedem Start): Es wird nichts im Browser gespeichert oder geladen; beim nächsten Öffnen startet der Rechner mit den Standardwerten."};
 const save=()=>{if(!keep.checked)return;ok=wr(SK,JSON.stringify(collect()));say()};
 const later=()=>{clearTimeout(tm);tm=setTimeout(save,500)};
 document.addEventListener("input",later);document.addEventListener("change",later);
-keep.addEventListener("change",()=>{wr(AK,keep.checked?"1":"0");if(keep.checked)save();else rm(SK);say()});
+keep.addEventListener("change",()=>{window.__mem=keep.checked;if(keep.checked){let has=false;try{has=!!rd(SK)}catch(e){}if(has){restore();say()}else save()}else{rm(SK);rm("spar-pk-v1");rm("spar-pk2-v1");say()}});
 const restore=()=>{
  let s=null;try{s=JSON.parse(rd(SK)||"null")}catch(e){}
  if(!s)return;
@@ -9239,7 +9247,7 @@ const restore=()=>{
  const lab=s["v:ort"];
  if(lab)setTimeout(()=>{try{const k=hits.findIndex(x=>x.label===lab);if(k>=0){pick(k);$("ortok").click()}}catch(e){}},400);
 };
-if(keep.checked)setTimeout(()=>{restore();say()},0);else say();
+say();
 })();
 /* Kapitalleistungssteuer auf PK-Kapital und Freizügigkeit: Beschriftung und Aufstellung je Quelle im Output */
 (()=>{
@@ -9338,14 +9346,14 @@ setTimeout(()=>{for(const row of document.querySelectorAll(".row")){
  const fire=e=>e.dispatchEvent(new Event("change",{bubbles:true}));
  const fld=e=>e&&e.closest(".field");
  const apply=()=>{
-  const married=!!($("zv")&&$("zv").checked),has1=!p1||p1.checked,has2=married&&!!p2&&p2.checked,none=!has1&&!has2;
+  const married=!!($("zv")&&$("zv").checked),has1=!p1||p1.checked,has2=married&&!!p2&&p2.checked,none=!has1&&!has2,anyNo=!has1||(married&&!has2);
   if($("pkin"))$("pkin").classList.toggle("nopk",!has1);
   if($("pkin_2"))$("pkin_2").classList.toggle("nopk",!has2);
-  const pf=fld(on);if(pf)pf.classList.toggle("nopk",none);
+  const pf=fld(on);if(pf)pf.classList.toggle("nopk",none);const df=fld($("pkdet"));if(df)df.classList.toggle("nopk",none);
   if(on){if(none){if(prev===null)prev=on.checked;if(on.checked){on.checked=false;fire(on)}}
    else if(prev!==null){const was=prev;prev=null;if(was&&!on.checked){on.checked=true;fire(on)}}}
   const sw=fz&&fz.closest("label");
-  if(fz){if(none){if(!fz.checked){fz.checked=true;fire(fz)}if(sw)sw.classList.add("nopk")}else if(sw)sw.classList.remove("nopk")}
+  if(fz){if(anyNo){if(!fz.checked){fz.checked=true;fire(fz)}if(sw)sw.classList.add("nopk")}else if(sw)sw.classList.remove("nopk")}
  };
  document.addEventListener("change",()=>setTimeout(apply,0));
  for(const t of [0,600,1500])setTimeout(apply,t);
@@ -9706,7 +9714,7 @@ setTimeout(()=>{try{
  for(const s of ['','_2']){const pin=$('pkin'+s),ag=$('pkag0'+s);if(!pin||!ag||$('pkag65'+s))continue;
   const box=ag.closest('.box'),l=document.createElement('label'),b=document.createElement('div');
   l.htmlFor='pkag65'+s;l.textContent='Altersguthaben mit 65';b.className='box';
-  b.innerHTML='<input type="number" id="pkag65'+s+'" min="0" max="20000000" step="1000" inputmode="numeric" placeholder="leer = BVG-Obligatorium Hochrechnung" autocomplete="off"><span>CHF</span>';
+  b.innerHTML='<input type="number" id="pkag65'+s+'" min="0" max="20000000" step="1" inputmode="numeric" placeholder="optionale Erfassung" autocomplete="off"><span>CHF</span>';
   box.after(l,b);l.classList.add('pkshortonly');
   for(const c of pin.children){if(c.matches('h3')||c.id==='pkuwsBox'+s||c===l||c===b||c===box||c.matches('label[for="pkag0'+s+'"]')||(c.querySelector&&c.querySelector('#pkshare'+s)))c.classList.add('pkkeep')}
   $('pkag65'+s).addEventListener('input',()=>$('e').dispatchEvent(new Event('input',{bubbles:true})));
@@ -9714,7 +9722,7 @@ setTimeout(()=>{try{
  const apply=()=>{const det=$('pkdet').checked;
   $('pkdl').style.fontWeight=det?400:700;$('pkdr').style.fontWeight=det?700:400;
   $('pkdhint').textContent=det?'Alle Angaben zur PK wie bisher: Lohn, Sparbeiträge, Verzinsung und Hochrechnung bis 65.':'Kurzerfassung: Altersguthaben heute, Altersguthaben mit 65, Umwandlungssatz und Anteil Kapitalbezug. Bleibt das Guthaben mit 65 leer, rechnet der Rechner hoch: nur BVG-Obligatorium versichert, Sparsätze nach Alter 7, 10, 15 und 18 % des koordinierten Lohns (Arbeitnehmer 3,5, 5, 7,5 und 9 %, Arbeitgeber gleich viel).';
-  for(const s of ['','_2']){const a=$('pkin'+s),o=$('pkout'+s);if(a)a.classList.toggle('pkshort',!det);if(o)o.classList.toggle('pkshortout',!det);const g=$('pkag65'+s);if(g)g.placeholder=det?'':'leer = BVG-Obligatorium Hochrechnung'}
+  for(const s of ['','_2']){const a=$('pkin'+s),o=$('pkout'+s);if(a)a.classList.toggle('pkshort',!det);if(o)o.classList.toggle('pkshortout',!det);const g=$('pkag65'+s);if(g)g.placeholder='optionale Erfassung'}
   const caps=['pkcap','pkcap_2'].map($).filter(Boolean);
   for(const c of caps){if(!det){if(c.dataset.prev===undefined)c.dataset.prev=c.checked?'1':'0';c.checked=true}else if(c.dataset.prev!==undefined){c.checked=c.dataset.prev==='1';delete c.dataset.prev}c.dispatchEvent(new Event('change',{bubbles:true}))}
   const BV=[3.5,5,7.5,9],KS='spar-pksk-prev-v1';
@@ -9837,7 +9845,7 @@ setTimeout(()=>{try{
   const f=document.createElement('div');f.className='field';
   f.innerHTML='<div style="display:flex;align-items:center;gap:12px"><span id="thl">Hell</span><label class="switch" for="themeSw"><input type="checkbox" role="switch" id="themeSw" aria-label="Dunkles Design einschalten"></label><span id="thr">Dunkel</span></div>';
   const h=pg.querySelector('h2'),kp=document.getElementById('keep'),kf=kp&&kp.closest('.field');if(h)h.before(f);else pg.prepend(f);
-  if(kf){const kl=kf.querySelector('label.switch'),ks=kl&&kl.querySelector('span'),ki=document.getElementById('keepinfo'),row=f.firstElementChild;if(kl&&row){if(ks)ks.textContent='Memory';kl.style.cssText='display:inline-flex;align-items:center;gap:8px;margin:0 0 0 auto;width:auto';row.style.flexWrap='wrap';row.append(kl);if(ki)f.append(ki);kf.remove()}}
+  if(kf){const kl=kf.querySelector('label.switch'),ks=kl&&kl.querySelector('span'),ki=document.getElementById('keepinfo'),row=f.firstElementChild;if(kl&&row){if(ks)ks.textContent='Memory';kl.style.cssText='display:inline-flex;align-items:center;gap:8px;margin:0 0 0 auto;width:auto';row.style.flexWrap='wrap';row.append(kl);if(ki)f.append(ki);const mn=document.getElementById('memnote');if(mn)f.append(mn);kf.remove()}}
   const sw=document.getElementById('themeSw'),paint=()=>{sw.checked=root.getAttribute('data-theme')==='dark';document.getElementById('thl').style.fontWeight=sw.checked?400:700;document.getElementById('thr').style.fontWeight=sw.checked?700:400};
   paint();
   sw.addEventListener('change',()=>{const d=sw.checked?'dark':'light';root.setAttribute('data-theme',d);try{localStorage.setItem(TK,d)}catch(e){}paint();setTimeout(()=>window.dispatchEvent(new Event('resize')),50)});
@@ -10091,7 +10099,7 @@ setInterval(()=>{try{const t=document.getElementById('tax');if(!t)return;const f
 /* Willkommensseite vor dem Rechner */
 {try{const st=document.createElement('style');st.textContent='#welcome{position:fixed;inset:0;z-index:1000;background:var(--bg);color:var(--fg);overflow:auto;display:flex;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}#welcome .wc{max-width:560px;width:100%;margin:auto 0}#welcome .wbar{height:4px;width:64px;background:var(--dep);margin:0 0 18px}#welcome h2{font:700 28px "Space Grotesk",system-ui,sans-serif;margin:0 0 20px;text-wrap:balance}#welcome h3{font:700 15px "Space Grotesk",system-ui,sans-serif;margin:22px 0 6px;color:var(--fg)}#welcome p{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--fg)}#welcome ul{margin:0;padding-left:20px}#welcome li{margin:0 0 8px;font-size:15px;line-height:1.55}#welcome button{margin-top:26px;width:100%;padding:14px 16px;border:0;border-radius:6px;background:var(--dep);color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}#welcome button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}@media print{#welcome{display:none!important}}';document.head.appendChild(st);
  const w=document.createElement('div');w.id='welcome';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','wch');
- w.innerHTML='<div class="wc"><div class="wbar"></div><h2 id="wch">Willkommen beim Rechner</h2><h3>Wer ich bin</h3><p>Ich bin Michael, Finanzplaner in der Schweiz. Mehr über mich findest du unter <a href="https://www.linkedin.com/in/michael-gschwend" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600;overflow-wrap:anywhere">www.linkedin.com/in/michael-gschwend</a></p><h3>Wichtige Hinweise</h3><ul><li>Diese Seite ist experimentell und kann Fehler enthalten.</li><li>Es besteht keine Gewähr für die Korrektheit des Rechners.</li><li>Der Rechner wurde mit Claude von Anthropic erstellt. Die auf der Seite erfassten Daten können ins Ausland gelangen.</li></ul><h3>Feedback</h3><p>Ideen, Feedback und Anregungen sind herzlich willkommen unter: <a href="mailto:info@finfire.ch" style="color:var(--dep);font-weight:600">info@finfire.ch</a></p><button type="button" id="welcomeok">Weiter zum Rechner</button></div>';
+ w.innerHTML='<div class="wc"><div class="wbar"></div><h2 id="wch">Willkommen beim Rechner</h2><h3>Wer ich bin</h3><p>Ich bin Michael, Finanzplaner in der Schweiz. Mehr über mich findest du unter <a href="https://www.linkedin.com/in/michael-gschwend" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600;overflow-wrap:anywhere">www.linkedin.com/in/michael-gschwend</a></p><h3>Wichtige Hinweise</h3><ul><li>Diese Seite ist experimentell und kann Fehler enthalten.</li><li>Es besteht keine Gewähr für die Korrektheit des Rechners.</li><li>Der Rechner wurde mit Claude von Anthropic erstellt. Die auf der Seite erfassten Daten können ins Ausland gelangen.</li></ul><h3>Memory und Datenschutz</h3><p><b>Hinweis zu Memory:</b> Bei den Grunddaten kannst du Memory ein- oder ausschalten. Memory ist bei jedem Start ausgeschaltet. <b>Datenschutz:</b> Diese Seite wird über eine Umleitung von hostpoint.ch von github.com geladen. Die erfassten Daten verlassen dadurch das Land. Ich selber erfasse und speichere keine Daten.</p><h3>Feedback</h3><p>Ideen, Feedback und Anregungen sind herzlich willkommen unter: <a href="mailto:info@finfire.ch" style="color:var(--dep);font-weight:600">info@finfire.ch</a></p><button type="button" id="welcomeok">Weiter zum Rechner</button></div>';
  document.body.appendChild(w);const prev=document.body.style.overflow;document.body.style.overflow='hidden';
  const b=w.querySelector('#welcomeok');b.addEventListener('click',()=>{try{const bs=[...document.querySelectorAll('.tabs button')],g=bs.find(x=>/^\s*Grunddaten/.test(x.textContent))||bs[0];if(g&&g.getAttribute('aria-current')!=='page')g.click()}catch(e){}w.hidden=true;document.body.style.overflow=prev;window.scrollTo(0,0)});setTimeout(()=>{try{b.focus()}catch(e){}},50);
  const home=()=>{try{const t=document.querySelector('.tabs button');if(t)t.click()}catch(e){}w.hidden=false;document.body.style.overflow='hidden';w.scrollTop=0;setTimeout(()=>{try{b.focus()}catch(e){}},50)};
@@ -10478,4 +10486,7 @@ document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.clos
 for(const id of ["r","rr"])for(const ev of ["input","change"])$(id).addEventListener(ev,()=>taxes());
 })();
 </script>
+
+
+
 </body></html>
