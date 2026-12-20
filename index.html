@@ -201,7 +201,7 @@ input[type=range]{display:block;width:60%!important;max-width:240px;margin-left:
   <fieldset id="pkkaBox" hidden><legend>Koordinationsabzug bei Teilzeit</legend><label><input type="radio" name="pkkam" value="fix" checked> Fix (voll)</label><label><input type="radio" name="pkkam" value="pen"> Pensumbereinigt (Abzug und Schwelle × Pensum)</label><label><input type="radio" name="pkkam" value="none"> Ohne Koordinationsabzug</label></fieldset>
   <label for="pkbd">Geburtsdatum</label><input type="date" id="pkbd" value="1980-06-15">
   <label for="pkag0">Altersguthaben heute</label><div class="box"><input type="number" id="pkag0" min="0" max="10000000" step="1" value="250000"><span>CHF</span></div>
-  <label for="pkz">Verzinsung PK</label><div class="box"><input type="number" id="pkz" min="-5" max="10" step="0.05" value="1.5"><span>%</span></div>
+  <label for="pkz">Verzinsung PK</label><div class="box"><input type="number" id="pkz" min="-5" max="10" step="0.05" value="2"><span>%</span></div>
   <label>Sparbeiträge nach Alter (% versicherter Lohn)</label>
   <table class="pksk"><thead><tr><th>Alter</th><th>AN %</th><th>AG %</th></tr></thead><tbody id="pkskb"></tbody></table>
   <div class="cap small">AG folgt dem AN-Wert, überschreibbar (farbig = manuell). Alter = Kalenderjahr − Jahrgang, wie im BVG.</div>
@@ -9787,7 +9787,7 @@ setTimeout(()=>{try{
   ['bvgp_min','pkmink','Minimaler koordinierter Lohn','CHF','10','Untergrenze des koordinierten Lohns.'],
   ['bvgp_z','','BVG-Mindestzins','%','0.05','Mindestverzinsung des Altersguthabens im Obligatorium. Gilt für die Anzeige des heutigen BVG-Obligatoriums.'],
   ['bvgp_uws','','BVG-Mindestumwandlungssatz','%','0.1','Gilt nur für das Obligatorium.']];
- const DEF={bvgp_z:1.25,bvgp_uws:6.8};
+ const DEF={bvgp_z:2,bvgp_uws:6.8};
  const mk=(arr)=>{const g=document.createElement('div');g.className='grp';g.innerHTML=arr.map(f=>'<div class="field"><label for="'+f[0]+'">'+f[2]+'</label><div class="box"><input type="number" id="'+f[0]+'" step="'+f[4]+'" inputmode="decimal" autocomplete="off"><span>'+f[3]+'</span></div><div class="cap small">'+f[5]+'</div></div>').join('');return g};
  const g1=mk(F.slice(0,3)),g2=mk(F.slice(3));
  const hint=document.createElement('div');hint.className='cap small';hint.style.marginTop='6px';hint.innerHTML='Werte 2027 (Bundesrat, Medienmitteilung vom 2.10.2026). Die BVG-Grenzbeträge ändern jährlich: neue Beträge bei <a href="https://www.ahv-iv.ch" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">ahv-iv.ch ›</a> oder <a href="https://www.admin.ch" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">admin.ch ›</a> prüfen und hier überschreiben.';
@@ -9819,9 +9819,9 @@ setTimeout(()=>{try{
  const $=id=>document.getElementById(id),fire=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));
  const tick=()=>{if(!$('pkdet'))return;const bv=parseFloat(($('bvgp_uws')||{}).value)||6.8;
   for(const s of ['','_2']){const u=$('pkuws'+s),a=$('pkag65'+s);if(!u||!a)continue;
-   const force=!$('pkdet').checked&&a.value==='',key='spar-uws-prev-v1'+s;
-   if(force){if(+u.value!==bv){try{if(localStorage.getItem(key)===null)localStorage.setItem(key,u.value)}catch(e){}u.value=bv;fire(u,'input');fire(u,'change')}u.readOnly=true}
-   else{u.readOnly=false;let p=null;try{p=localStorage.getItem(key)}catch(e){}if(p!==null){u.value=p;try{localStorage.removeItem(key)}catch(e){}fire(u,'input');fire(u,'change')}}}};
+   const force=!$('pkdet').checked&&a.value==='',key='uws'+s;window.__uwsPrev=window.__uwsPrev||{};
+   if(force){if(+u.value!==bv){if(window.__uwsPrev[key]===undefined)window.__uwsPrev[key]=u.value;u.value=bv;fire(u,'input');fire(u,'change')}u.readOnly=true}
+   else{u.readOnly=false;const p=window.__uwsPrev[key];if(p!==undefined){u.value=p;delete window.__uwsPrev[key];fire(u,'input');fire(u,'change')}}}};
  setTimeout(tick,500);setInterval(tick,700);
 }catch(e){console.error(e)}},2100);
 /* Design: Regler Hell oder Dunkel (hell = bestehendes Design, dunkel = Palette des Netto-Brutto-Rechners) */
