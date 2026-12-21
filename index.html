@@ -10560,4 +10560,31 @@ function upd(){
 setInterval(upd,500);addEventListener("hashchange",()=>setTimeout(upd,50));for(const ev of["input","change"])document.addEventListener(ev,()=>setTimeout(upd,60),true);upd();
 }catch(e){console.error(e)}})();
 </script>
+<script>
+/* Hinweis: Dieses Jahr bereits in 3a einbezahlt höher als der zulässige Höchstbetrag (mit PK 7373, ohne PK 20 % des Nettoeinkommens, höchstens 36864; bei Verheirateten für beide Personen zusammengezählt) */
+(()=>{try{
+const $=id=>document.getElementById(id),num=id=>{const v=parseFloat(($(id)||{}).value);return isNaN(v)?0:Math.max(0,v)};
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"’");
+const d=document.createElement("div");d.id="hint_paid";d.className="hintbox";d.hidden=true;d.setAttribute("aria-live","polite");
+let last="";
+function place(){const a=$("a3info")||$("a3paid");if(!a)return false;if(!d.isConnected)(a.closest(".field")||a.parentNode).append(d);return true}
+function lim(){const mar=$("zv")&&$("zv").checked,e=num("e"),e2=mar?Math.min(e,num("e2")):0,m1=(+$("n1").value||12),m2=(+$("n2").value||12),
+ inc=[(e-e2)*m1,e2*m2];let L=0,parts=[];
+ for(const k of(mar?[0,1]:[0])){const pk=$("pk"+(k+1))&&$("pk"+(k+1)).checked,v=pk?7373:Math.min(.2*inc[k],36864);L+=v}
+ return L}
+function upd(){if(!place())return;const p=num("a3paid"),L=lim(),t=p>L+.5?"Der erfasste Betrag übersteigt den maximal zulässigen 3a-Betrag von CHF "+fmt(L)+" (mit PK CHF 7’373, ohne PK 20 % des Nettoeinkommens, höchstens CHF 36’864"+($("zv").checked?"; für beide Personen zusammengezählt":"")+").":"";
+ if(t===last)return;last=t;d.textContent=t;d.hidden=!t}
+setInterval(upd,500);for(const ev of["input","change"])document.addEventListener(ev,()=>setTimeout(upd,40),true);upd();
+}catch(e){console.error(e)}})();
+</script>
+<script>
+/* Hinweis: Vermögen bei Planungsstart unter 20'000 oder über 200'000 */
+(()=>{try{
+const $=id=>document.getElementById(id);
+const f=$("v")&&$("v").closest(".field");if(!f)return;
+const d=document.createElement("div");d.id="hint_v";d.className="hintbox";d.hidden=true;d.setAttribute("aria-live","polite");d.textContent="Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen.";f.append(d);
+function upd(){const v=parseFloat($("v").value),x=isNaN(v)?0:v;d.hidden=!(x<20000||x>200000)}
+setInterval(upd,500);for(const ev of["input","change"])document.addEventListener(ev,()=>setTimeout(upd,40),true);upd();
+}catch(e){console.error(e)}})();
+</script>
 </body></html>
