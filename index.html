@@ -10501,4 +10501,26 @@ for(const id of ["r","rr"])for(const ev of ["input","change"])$(id).addEventList
 </script>
 
 
+
+<script>
+/* Hinweis: Summe der bestehenden 3a-Gefässe gegen das grösstmögliche 3a-Guthaben (BSV-Tabelle nach Geburtsjahr, Art. 60a Abs. 2 BVV 2); Stände 31.12.2025, 2026 und 2027 */
+(()=>{try{
+const $=id=>document.getElementById(id),T={"1962":[342655,354196,368653],"1963":[331665,343069,357304],"1964":[320658,331924,345936],"1965":[310074,321207,335005],"1966":[299218,310216,323793],"1967":[288780,299648,313013],"1968":[277489,288215,301352],"1969":[266150,276735,289642],"1970":[255247,265696,278383],"1971":[244429,254743,267210],"1972":[234027,244210,256468],"1973":[223767,233822,245872],"1974":[213902,223834,235683],"1975":[204320,214132,225788],"1976":[195107,204804,216273],"1977":[186028,195611,206896],"1978":[177298,186772,197880],"1979":[168637,178003,188936],"1980":[160167,169427,180189],"1981":[151748,160902,171493],"1982":[143533,152585,163010],"1983":[135295,144244,154502],"1984":[127278,136127,146222],"1985":[119169,127917,137848],"1986":[111220,119868,129639],"1987":[103289,111838,121448],"1988":[95475,103926,113378],"1989":[87710,96065,105359],"1990":[80080,88339,97479],"1991":[72548,80713,89700],"1992":[65109,73181,82018],"1993":[57744,65724,74411],"1994":[50452,58341,66880],"1995":[43170,50968,59360],"1996":[35960,43668,51914],"1997":[28762,36380,44481],"1998":[21636,29164,37120],"1999":[14402,21840,29650],"2000":[7258,14607,22272],"2001":[0,7258,14776],"2002":[0,0,7373]};
+const chf=v=>"CHF "+Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"’");
+function limit(by){if(by<=0)return null;if(by>2002)return 0;const r=T[Math.max(by,1962)],now=new Date(),Y=now.getFullYear(),y0=new Date(Y,0,1),f=(now-y0)/(new Date(Y+1,0,1)-y0);
+ const col=y=>r[Math.min(2,Math.max(0,y-2025))];return col(Y-1)+(col(Y)-col(Y-1))*f}
+function yr(id){const e=$(id),m=e&&/(19|20)\d\d/.exec(e.value||"");return m?+m[0]:0}
+function sum(k){const n=Math.max(0,Math.min(6,+(($("a3n"+k)||{}).value)||0));let s=0;for(let i=1;i<=n;i++)s+=Math.max(0,parseFloat(($("a3b"+k+"_"+i)||{}).value)||0);return s}
+function msg(){const mar=$("zv")&&$("zv").checked,out=[];
+ for(const k of (mar?[1,2]:[1])){const by=yr(k===1?"pkbd":"pkbd_2"),L=limit(by),S=sum(k);
+  if(L!==null&&S>L+.5)out.push((mar?"Person "+k+": ":"")+"Die erfassten 3a-Gefässe ("+chf(S)+") übersteigen das grösstmögliche 3a-Guthaben von "+chf(L)+" (Jahrgang "+by+").")}
+ if(!out.length)return"";
+ return out.join(" ")+" Bei Einkäufen in die Pensionskasse kann das bestehende 3a-Vermögen die Einkaufsmöglichkeit reduzieren (Art. 60a BVV 2)."}
+const mk=id=>{const d=document.createElement("div");d.id=id;d.className="warn small";d.style.marginTop="8px";d.hidden=true;return d};
+const h1=mk("a3hint"),h2=mk("a3hint2");
+function place(){const s=$("a3sum"),b=$("a3body");if(s&&!h1.isConnected)s.after(h1);if(b&&!h2.isConnected)b.append(h2);return s&&b}
+let last="";function upd(){if(!place())return;const t=msg();if(t===last)return;last=t;for(const h of[h1,h2]){h.textContent=t;h.hidden=!t}}
+setInterval(upd,500);for(const ev of["input","change","click"])document.addEventListener(ev,()=>setTimeout(upd,30),true);upd();
+}catch(e){console.error(e)}})();
+</script>
 </body></html>
