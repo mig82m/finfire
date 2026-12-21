@@ -10538,22 +10538,22 @@ const mk=(id,field)=>{const d=document.createElement("div");d.id=id;d.className=
 const fe=$("e")&&$("e").closest(".field"),fm=$("m")&&$("m").closest(".field");
 const hi=mk("hint_inc",fe),hm=mk("hint_m",fm);
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"’");
-const ov=document.createElement("div");ov.id="chk";ov.hidden=true;ov.innerHTML='<div class="w"><div class="t"><span id="chkm">Bitte die erfassten Eingaben überprüfen oder eine professionelle Beratung in Anspruch nehmen.</span><small id="chks"></small></div><button type="button" id="chkx">Hinweis ausblenden</button></div>';
+const ov=document.createElement("div");ov.id="chk";ov.hidden=true;ov.innerHTML='<div class="w"><div class="t"><span id="chkm">Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen.</span><small id="chks"></small></div><button type="button" id="chkx">Hinweis ausblenden</button></div>';
 document.body.append(ov);
 let dismissed="",cur="";
 $("chkx").addEventListener("click",()=>{dismissed=cur;ov.hidden=true});
 function upd(){
  const e=num("e"),m=num("m");let t="";
- if(e>20000)t="Bei einem Nettoeinkommen von über CHF "+fmt(20000)+" pro Monat empfiehlt sich eine professionelle Beratung.";
- else if(e<6000)t="Bei einem Nettoeinkommen unter CHF "+fmt(6000)+" pro Monat wird empfohlen, die effektive Höhe der AHV-Rente zu prüfen.";
+ if(e>20000)t="Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen.";
+ else if(e<6000)t="Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen.";
  hi.textContent=t;hi.hidden=!t;
- let u="";if(m<1000||m>4000)u="Bei einer Sparrate unter CHF "+fmt(1000)+" oder über CHF "+fmt(4000)+" pro Monat ist ein eigenes Budget für die Korrektheit der Planung von grosser Bedeutung.";
+ let u="";if(m<1000||m>4000)u="Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen.";
  hm.textContent=u;hm.hidden=!u;
  let r="";const d=$("dur")?($("dur").textContent||"").trim():"";
  if(d){const x=/(\d+)\s*Jahre?\s*und\s*(\d+)\s*Monat/.exec(d),o=/über\s+(\d+)\s*Jahre/i.exec(d);
   if(x||o){const y=x?+x[1]+(+x[2])/12:+o[1];if(y>30)r="Das Kapital reicht "+d+", also länger als 30 Jahre.";else if(y<20)r="Das Kapital reicht nur "+d+", also weniger als 20 Jahre."}
   else r=/Kein Verbrauch|unangetastet|Kein Verzehr/i.test(d)?"Die Planung bringt keinen Vermögensverzehr ("+d+").":""}
- cur=r;$("chks").textContent=r;
+ cur=r;$("chks").textContent="";
  ov.hidden=!(r&&location.hash==="#output"&&dismissed!==r);
  if(!ov.hidden){const tb=document.querySelector(".tabs"),pg=document.querySelector(".pager");ov.style.top=(tb?Math.max(0,tb.getBoundingClientRect().bottom):0)+"px";ov.style.bottom=(pg&&pg.offsetHeight?pg.offsetHeight:0)+"px"}
 }
