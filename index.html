@@ -10753,12 +10753,13 @@ const pstr=s=>"("+bytesOf(s).map(b=>b===40||b===41||b===92?"\\"+String.fromCharC
 const cv=document.createElement("canvas").getContext("2d");
 const wid=(s,sz,bold)=>{cv.font=(bold?"bold ":"")+sz+"px Arial, Helvetica, sans-serif";return cv.measureText(s).width};
 const vis=e=>e.getClientRects().length>0,INL=new Set(["SPAN","B","STRONG","A","SMALL","I","EM","BR","SUP","SUB"]);
+const keyCol=k=>{const de=document.documentElement,old=de.getAttribute("data-theme");let r=[.35,.35,.35];try{de.setAttribute("data-theme","light");const s=document.createElement("i");s.style.cssText="display:block;width:1px;height:1px;background:var(--c)";k.append(s);const c=getComputedStyle(s).backgroundColor;s.remove();const cn=document.createElement("canvas");cn.width=cn.height=1;const g=cn.getContext("2d",{willReadFrequently:true});g.fillStyle="#ff00ff";g.fillRect(0,0,1,1);g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;if(!(d[0]===255&&d[1]===0&&d[2]===255))r=[d[0]/255,d[1]/255,d[2]/255]}catch(e){}finally{if(old===null)de.removeAttribute("data-theme");else de.setAttribute("data-theme",old)}return r};
 const collect=()=>{const bl=[];const walk=e=>{for(const c of e.children){const tag=c.tagName.toUpperCase();
  if(c===msg||c.classList.contains("act")||/^(SCRIPT|STYLE|BUTTON|SUMMARY|INPUT|SELECT|LABEL)$/.test(tag))continue;
  if(tag==="SVG"){const r=c.getBoundingClientRect();if(vis(c)&&r.width>20&&r.height>20)bl.push({t:"img",el:c});continue}
  if(!vis(c))continue;
  if(tag==="H2"||tag==="H3"){bl.push({t:"h",s:tag==="H2"?13:11,x:c.textContent.replace(/\s+/g," ").trim()});continue}
- if(c.classList.contains("split")&&c.children.length&&[...c.children].every(k=>k.classList.contains("key"))){const x=[...c.children].filter(vis).map(k=>k.textContent.replace(/\s+/g," ").trim()).filter(Boolean).join("  |  ");if(x)bl.push({t:"p",s:8.5,g:1,x});continue}
+ if(c.classList.contains("split")&&c.children.length&&[...c.children].every(k=>k.classList.contains("key"))){const it=[...c.children].filter(vis).map(k=>({x:k.textContent.replace(/\s+/g," ").trim(),c:keyCol(k),p:k.classList.contains("keyp")})).filter(i=>i.x);if(it.length)bl.push({t:"leg",it});continue}
  const leaf=![...c.children].some(k=>!INL.has(k.tagName.toUpperCase()));
  if(leaf){const x=[...c.childNodes].map(n=>n.textContent).join(" ").replace(/\s+/g," ").replace(/ ([.,;:])/g,"$1").trim();if(x){const big=c.classList.contains("total")||c.classList.contains("dur");bl.push({t:"p",s:big?13:9.5,b:big,g:c.classList.contains("cap")&&!big,x})}continue}
  walk(c)}};walk(out);return bl};
@@ -10772,12 +10773,12 @@ const svgJpeg=async svg=>{const r=svg.getBoundingClientRect(),w=Math.round(r.wid
  const b=atob(cn.toDataURL("image/jpeg",.92).split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{w:cn.width,h:cn.height,u,ar:h/w}};
 const disclaimer=()=>{const P=(x,o)=>Object.assign({t:"p",x,s:8.5,b:false,g:false},o||{}),H=x=>({t:"h",x,s:11}),L=[{t:"np"},{t:"h",x:"Disclaimer und Annahmen",s:14}];
  L.push(H("Disclaimer"),
-  P("Dieser Rechner ist eine Modellrechnung und keine Anlage-, Steuer-, Vorsorge- oder Rechtsberatung. Die Seite ist experimentell und kann Fehler enthalten. Es besteht keine Gewähr für die Korrektheit der Berechnung und der verwendeten Werte. Der Rechner wurde mit Claude von Anthropic erstellt; die auf der Seite erfassten Daten können ins Ausland gelangen. Die Ergebnisse sind keine Prognose. Verbindlich sind allein die Rentenvorausberechnung der AHV-Ausgleichskasse, das Reglement der Pensionskasse und die Veranlagung der Steuerbehörde. Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen."),
+  P("Dieser Rechner ist eine Modellrechnung und keine Anlage-, Steuer-, Vorsorge- oder Rechtsberatung. Die Seite ist experimentell und kann Fehler enthalten. Es besteht keine Gewähr für die Korrektheit der Berechnung und der verwendeten Werte. Der Rechner wurde mit Claude von Anthropic erstellt; die auf der Seite erfassten Daten können ins Ausland gelangen. Die Ergebnisse sind keine Prognose. Die Überprüfung der erfassten Werte und / oder eine professionelle Beratung wird empfohlen."),
   H("Allgemeine Annahmen, Pensionskasse und Steuern"));
- const note=document.querySelector("p.note");if(note)L.push(P(note.textContent.replace(/\s+/g," ").trim()));
+ const note=document.querySelector("p.note");if(note){const ss=note.textContent.replace(/\s+/g," ").trim().split(/(?<=[.!?]) (?=[A-ZÄÖÜ0-9])/);for(let i=0;i<ss.length;i+=3)L.push(P(ss.slice(i,i+3).join(" ")))}
  L.push(H("AHV"),
   P("Standardmässig rechnet der Rechner mit der maximalen AHV-Vollrente (Einzelperson CHF 33’280, Ehepaar CHF 49’920 pro Jahr), ausser das erfasste Einkommen liegt auf dem Minimum der Skala 44 (höchstens CHF 15’360 pro Jahr, bei Verheirateten je Person die Hälfte des Haushaltseinkommens). Dann gilt die Mindestrente (CHF 16’640 pro Jahr, Ehepaar CHF 33’280). Jedes Fehljahr kürzt die Rente um 1/44 (Rentenskala 44); bei Ehepaaren werden beide Renten einzeln gekürzt und danach auf CHF 49’920 plafoniert. Die Beträge 2027 sind aus den Werten 2026 fortgeschrieben, Referenzalter 65 für alle, kein Vorbezug und kein Aufschub."),
-  P("IK-Erfassung: Rente nach der Formel des Merkblatts 3.01 mit Skala 44, aufgewerteten Einkommen (Aufwertungsfaktoren Stand 2026), Jugendjahren (Alter 18 bis 20), Splitting in den Ehejahren (ab dem Jahr nach der Heirat) und Plafonierung auf 150 % der Maximalrente. Monate werden zusammengezählt und für die Skala auf ganze Jahre abgerundet; nach Art. 50 AHVV gilt ein Jahr nur bei mehr als 11 Monaten Versicherung und bezahltem Mindestbeitrag als volles Beitragsjahr. Erziehungsgutschriften: dreifache minimale Jahresrente pro Kalenderjahr vom Geburtsjahr des Kindes bis zum 16. Altersjahr, einmal pro Jahr unabhängig von der Kinderzahl, bei Verheirateten hälftig. Personen ohne IK-Daten werden mit der Maximalrente gerechnet. Bei der Rentenvorausberechnung gilt die eingetragene Monatsrente mal 13. Verbindlich ist die Rentenberechnung der Ausgleichskasse."),
+  P("IK-Erfassung: Rente nach der Formel des Merkblatts 3.01 mit Skala 44, aufgewerteten Einkommen (Aufwertungsfaktoren Stand 2026), Jugendjahren (Alter 18 bis 20), Splitting in den Ehejahren (ab dem Jahr nach der Heirat) und Plafonierung auf 150 % der Maximalrente. Monate werden zusammengezählt und für die Skala auf ganze Jahre abgerundet; nach Art. 50 AHVV gilt ein Jahr nur bei mehr als 11 Monaten Versicherung und bezahltem Mindestbeitrag als volles Beitragsjahr. Erziehungsgutschriften: dreifache minimale Jahresrente pro Kalenderjahr vom Geburtsjahr des Kindes bis zum 16. Altersjahr, einmal pro Jahr unabhängig von der Kinderzahl, bei Verheirateten hälftig. Personen ohne IK-Daten werden mit der Maximalrente gerechnet. Bei der Rentenvorausberechnung gilt die eingetragene Monatsrente mal 13."),
   H("Kinder"),
   P("Kinderabzüge in der Steuer gelten bis zum Alter 18, bei Ausbildung bis maximal 25. Ohne Geburtsjahr zählt ein Kind in der Ansparphase. Besteht bei Beginn des Verbrauchs noch ein Anspruch auf eine AHV-Kinderrente oder eine Kinderrente der Pensionskasse, wird diese bezahlt, im Rechner aber nicht berücksichtigt und nicht dargestellt (Reglement der Pensionskasse prüfen)."),
   H("Vermögen, Rendite und ausserordentliche Ausgaben"),
@@ -10787,18 +10788,30 @@ const disclaimer=()=>{const P=(x,o)=>Object.assign({t:"p",x,s:8.5,b:false,g:fals
   null);L.pop();
  L.push(P("Quellen: ahv-iv.ch (Merkblätter 1.02, 1.07, 2.03, 3.01), admin.ch (AHVV, ESTV-Steuerrechner, BFS, BSV).",{g:true}));
  return L};
-const build=async()=>{const bl=collect().concat(disclaimer()),PW=595.28,PH=841.89,M=42,CW=PW-2*M,BOT=PH-48;const pages=[],imgs=[];let ops,y,pg;
- const np=()=>{ops=[];pages.push({ops,im:[]});pg=pages[pages.length-1];y=M};np();
- const txt=(x,yy,s,sz,bold,gray)=>ops.push("BT /"+(bold?"F2":"F1")+" "+sz+" Tf "+(gray?"0.33 0.33 0.33 rg":"0 g")+" "+x.toFixed(2)+" "+(PH-yy).toFixed(2)+" Td "+pstr(s)+" Tj ET");
- txt(M,y+14,"Spar- und Pensionskassenrechner Schweiz 2027: Output",15,true);y+=22;
- txt(M,y+8,"Erstellt am "+new Date().toLocaleDateString("de-CH")+" · finfire.ch · Modellrechnung, keine Anlage-, Steuer- oder Rechtsberatung",8,false,true);y+=20;
- for(const b of bl){
+const build=async()=>{let bl=collect().concat(disclaimer());const PW=595.28,PH=841.89,M=44,CW=PW-2*M,BOT=PH-52;const pages=[],imgs=[];let ops,y,pg;
+ const INK=[.10,.14,.19],RED=[.89,0,.06],GR=[.42,.45,.49],LN=[.82,.85,.88],TT="Spar- und Pensionskassenrechner Schweiz 2027";
+ const col=c=>c.map(v=>(+v).toFixed(3)).join(" ");
+ const rect=(x,yy,w,h,c,o)=>(o||ops).push("q "+col(c)+" rg "+x.toFixed(2)+" "+(PH-yy-h).toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2)+" re f Q");
+ const txt=(x,yy,s,sz,bold,c,o)=>(o||ops).push("BT /"+(bold?"F2":"F1")+" "+sz+" Tf "+col(c===true?GR:c||[.13,.15,.18])+" rg "+x.toFixed(2)+" "+(PH-yy).toFixed(2)+" Td "+pstr(s)+" Tj ET");
+ const wrap=(s,sz,b,w)=>{const L=[];let line="";for(const t of s.split(" ")){const u=line?line+" "+t:t;if(wid(u,sz,b)>w&&line){L.push(line);line=t}else line=u}if(line)L.push(line);return L};
+ const np=first=>{ops=[];pages.push({ops,im:[]});pg=pages[pages.length-1];
+  if(first){rect(0,0,PW,72,INK);rect(0,72,PW,3,RED);txt(M,36,TT,18,true,[1,1,1]);txt(M,55,"Output der Modellrechnung · Erstellt am "+new Date().toLocaleDateString("de-CH")+" · finfire.ch",8.5,false,[.74,.79,.85]);y=92}
+  else{txt(M,30,TT+": Output",7.5,false,GR);rect(M,36,CW,.6,LN);y=54}};
+ np(true);
+ {const bi=[];bl.forEach((b,i)=>{if(b.t==="p"&&b.b&&i>0)bi.push(i)});
+  if(bi.length){const i1=bi[0],i2=bi[1],cs=[{l:bl[i1-1].x,v:bl[i1].x,s:bl.slice(i1+1,i2?i2-1:i1+1).map(b=>b.x)}];let end=i1;if(i2){cs.push({l:bl[i2-1].x,v:bl[i2].x,s:[]});end=i2}bl.splice(i1-1,end-(i1-1)+1,{t:"kpi",cs})}}
+ for(let bi=0;bi<bl.length;bi++){const b=bl[bi];
   if(b.t==="np"){np();continue}
-  if(b.t==="h"){const lh=b.s+5;if(y+lh*2>BOT)np();y+=8;txt(M,y+b.s,b.x,b.s,true);y+=lh+2;continue}
-  if(b.t==="p"){const lh=b.s*1.32,words=b.x.split(" ");let line="";const lines=[];for(const w of words){const t=line?line+" "+w:w;if(wid(t,b.s,b.b)>CW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);
-   for(const l of lines){if(y+lh>BOT)np();txt(M,y+b.s,l,b.s,b.b,b.g);y+=lh}y+=b.b?3:2;continue}
-  if(b.t==="img"){let im;try{im=await svgJpeg(b.el)}catch(e){continue}imgs.push(im);const w=CW,h=Math.min(w*im.ar,380),ww=h/im.ar;if(y+h>BOT)np();const n=imgs.length;pg.im.push(n);ops.push("q "+ww.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+M+" "+(PH-y-h).toFixed(2)+" cm /Im"+n+" Do Q");y+=h+8}}
- const N=pages.length;pages.forEach((p,i)=>{p.ops.push("BT /F1 8 Tf 0.45 0.45 0.45 rg "+M+" 28 Td "+pstr("finfire.ch · Seite "+(i+1)+" von "+N)+" Tj ET")});
+  if(b.t==="h"){const nx=bl[bi+1],big=b.s>=13;if(y+((nx&&nx.t==="img")||(bl[bi+2]&&bl[bi+2].t==="img")?210:64)>BOT)np();
+   if(big){y+=12;rect(M,y,3.5,b.s+2,RED);txt(M+10,y+b.s,b.x,b.s,true,INK);y+=b.s+6;rect(M,y,CW,.6,LN);y+=8}
+   else{y+=7;txt(M,y+b.s,b.x,b.s,true,INK);y+=b.s+5}continue}
+  if(b.t==="leg"){let x=M,rowH=13;if(y+rowH>BOT)np();for(const it of b.it){const w=11+wid(it.x,8,false)+16;if(x>M&&x+w>M+CW){x=M;y+=rowH;if(y+rowH>BOT)np()}rect(x,y+2,7,7,it.c);if(it.p)rect(x+2.2,y+4.2,2.6,2.6,[1,1,1]);txt(x+11,y+8.6,it.x,8,false,[.3,.33,.37]);x+=w}y+=rowH+4;continue}
+  if(b.t==="kpi"){const n=b.cs.length,gap=10,cw=(CW-gap*(n-1))/n,pd=14;const L=b.cs.map(c=>c.s.map(s=>wrap(s,8.5,false,cw-pd-12)).flat());const h=Math.max(...b.cs.map((c,i)=>50+(L[i].length?4+L[i].length*11.5:0)));
+   if(y+h>BOT)np();b.cs.forEach((c,i)=>{const x=M+i*(cw+gap);rect(x,y,cw,h,[.945,.955,.97]);rect(x,y,3.5,h,RED);txt(x+pd,y+17,c.l,8.5,false,GR);let sz=19;while(sz>11&&wid(c.v,sz,true)>cw-pd-10)sz-=1;txt(x+pd,y+17+8+sz*.8,c.v,sz,true,INK);let yy=y+50+4;L[i].forEach(l=>{txt(x+pd,yy+3,l,8.5,false,[.3,.33,.37]);yy+=11.5})});y+=h+12;continue}
+  if(b.t==="p"){const lh=b.s*1.36,L=wrap(b.x,b.s,b.b,CW);
+   for(const l of L){if(y+lh>BOT)np();txt(M,y+b.s,l,b.s,b.b,b.g?[.4,.43,.47]:null);y+=lh}y+=b.b?3:3.5;continue}
+  if(b.t==="img"){let im;try{im=await svgJpeg(b.el)}catch(e){continue}imgs.push(im);const w=CW,h=Math.min(w*im.ar,330),ww=h/im.ar;if(y+h>BOT)np();const n=imgs.length;pg.im.push(n);ops.push("q "+ww.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+M+" "+(PH-y-h).toFixed(2)+" cm /Im"+n+" Do Q");y+=h+8}}
+ const N=pages.length;pages.forEach((p,i)=>{rect(M,PH-40,CW,.6,LN,p.ops);txt(M,PH-27,"finfire.ch · Modellrechnung, keine Anlage-, Steuer- oder Rechtsberatung",7.5,false,[.5,.53,.57],p.ops);const t="Seite "+(i+1)+" von "+N;txt(PW-M-wid(t,7.5,false),PH-27,t,7.5,false,[.5,.53,.57],p.ops)});
  const ch=[];let pos=0;const offs=[];const put=x=>{const b=typeof x==="string"?Uint8Array.from(x,c=>c.charCodeAt(0)&255):x;ch.push(b);pos+=b.length};
  const num=n=>{offs[n]=pos;put(n+" 0 obj\n")};
  put("%PDF-1.4\n");put(new Uint8Array([37,0xe2,0xe3,0xcf,0xd3,10]));
