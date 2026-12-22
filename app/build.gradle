@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ch.finfire.zeit'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ch.finfire.zeit'
+        minSdk 29
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '1.0'
+    }
+    signingConfigs {
+        // Schlüssel nie einchecken: dieses Repository ist öffentlich.
+        fest { if (file('zeit.jks').exists()) { storeFile file('zeit.jks'); storePassword 'zeiterfassung'; keyAlias 'zeit'; keyPassword 'zeiterfassung' } }
+    }
+    buildTypes { debug { if (file('zeit.jks').exists()) signingConfig signingConfigs.fest }
+        release { signingConfig signingConfigs.fest; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+dependencies { implementation 'com.google.android.gms:play-services-location:21.3.0' }

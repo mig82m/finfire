@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zeiterfassung</title>
+<style>
+:root{--bg:#F3F5F4;--card:#fff;--ink:#12272B;--mut:#586B6F;--line:#D8DFDD;--work:#17636B;--trip:#B4640A;--tripfill:#F2A33A;--on:#fff;--bad:#A8322A;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1719;--card:#17252A;--ink:#E8EFED;--mut:#9BAFB1;--line:#2B3C41;--work:#5CB8BF;--trip:#F2A33A;--tripfill:#F2A33A;--on:#0E1719;--bad:#F08A80;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px 16px 92px;max-width:560px;margin:auto}
+h1{font-size:22px;margin:4px 0 16px;letter-spacing:-.01em}h2{font-size:17px;margin:28px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+.p{background:var(--work);border-color:var(--work);color:var(--on);font-weight:600}.t{background:var(--tripfill);border-color:var(--tripfill);color:#241500;font-weight:600}
+.x{color:var(--bad)}.mut{color:var(--mut);font-size:14px}.num{font-variant-numeric:tabular-nums}
+.big{font-size:60px;font-weight:300;line-height:1;letter-spacing:-.03em;margin:4px 0 6px}
+.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1;min-width:0}.row>button.g{flex:1}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list>*{padding:12px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}.list>*:last-child{border-bottom:0}
+.list>button{border-width:0 0 1px;border-radius:0;background:none;display:flex;gap:12px;align-items:center}
+.dot{width:6px;align-self:stretch;min-height:32px;border-radius:3px;background:var(--work);flex:none}.dot.f{background:var(--tripfill)}
+.band{position:relative;height:44px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:20px 0 4px;overflow:hidden}
+.band i{position:absolute;top:0;bottom:0;background:var(--work);min-width:2px}.band i.f{background:var(--tripfill);top:14px;bottom:14px}.band u{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px}
+nav button{flex:1;max-width:140px;border:0;background:none;color:var(--mut);font-size:14px;padding:8px 2px}nav button.on{color:var(--work);font-weight:700;box-shadow:inset 0 2px var(--work);border-radius:0}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+input:not([type=checkbox]),select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--work);flex:none}
+.sw{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0;color:var(--ink);font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button.on{border-color:var(--work);box-shadow:inset 0 0 0 1px var(--work);font-weight:600}
+dialog{border:0;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;padding:20px 16px;max-height:92vh;overflow:auto}dialog::backdrop{background:#0008}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 0;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--mut);font-weight:500}
+svg{width:100%;height:180px;background:var(--bg);border-radius:10px;margin-top:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;display:none;z-index:9}
+.warn{border:1px solid var(--trip);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--card)}
+</style></head><body>
+<main id="m"></main>
+<nav id="n"></nav><dialog id="d"></dialog><div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),H=36e5,D=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const MODES={auto:'Auto',zug:'Zug',velo:'Velo',fuss:'zu Fuss','':'offen'};
+const KIND={home:'Zuhause',work:'Arbeitsort',other:'Anderer Ort'};
+const p2=n=>String(n).padStart(2,'0');
+const hm=ms=>{const m=Math.max(0,Math.round(ms/6e4));return Math.floor(m/60)+':'+p2(m%60)};
+const clock=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const day=t=>new Date(t).toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
+const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+clock(t)};
+const mid=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
+const km=m=>(m/1000).toFixed(1);
+const dur=e=>Math.max(0,(e.stop||Date.now())-e.start-(e.pause||0)*6e4);
+
+// ---------- Vorschau ohne Android ----------
+const demo=!window.Native;
+const mock=(()=>{ if(!demo)return null;
+ const t0=mid(Date.now()),pl=[{id:1,name:'Zuhause',lat:47.464,lon:7.81,radius:150,kind:'home',auto_time:0,auto_track:1},{id:2,name:'Aarau',lat:47.391,lon:8.051,radius:150,kind:'work',auto_time:1,auto_track:1},{id:3,name:'Lenzburg',lat:47.388,lon:8.177,radius:150,kind:'work',auto_time:1,auto_track:1}];
+ const db={places:pl,entries:[],trips:[],kv:{geoOn:'1',trackOn:'1',idleMin:'15',mergeMin:'10'},log:[]};let id=10;
+ for(let i=75;i>=1;i--){const d=new Date(t0);d.setDate(d.getDate()-i);if(d.getDay()%6==0)continue;const a=+d,w=i%3?2:3,z=i%4?'zug':'auto',j=(i*7%13)*6e4,L=w==2?31e3:42e3;
+  db.trips.push({id:id++,start:a+6.9*H+j,stop:a+7.6*H+j+j/2,from_id:1,to_id:w,meters:L,max_kmh:110,mode:i==1?'':z,note:'',src:'auto'});
+  db.entries.push({id:id++,start:a+7.6*H+j+j/2,stop:a+16.9*H+j,pause:45,place_id:w,note:'',src:'auto'});
+  db.trips.push({id:id++,start:a+16.9*H+j,stop:a+17.7*H+j,from_id:w,to_id:1,meters:L,max_kmh:110,mode:z,note:'',src:'auto'});}
+ const open=k=>db[k].find(x=>!x.stop)||null,rng=(k,a)=>db[k].filter(x=>x.start>=a.from&&x.start<a.to).sort((x,y)=>y.start-x.start);
+ const sv=k=>a=>{if(a.id)Object.assign(db[k].find(x=>x.id==a.id),a);else db[k].push({...a,id:id++});return 1},rm=k=>a=>{db[k]=db[k].filter(x=>x.id!=a.id);return 1};
+ const no=()=>{toast('Nur in der installierten App');return 1};
+ return{state:()=>({settings:{geoOn:db.kv.geoOn=='1',trackOn:db.kv.trackOn=='1',idleMin:+db.kv.idleMin,mergeMin:+db.kv.mergeMin},perm:{fine:true,bg:true,note:true,battery:true,gps:true},at:'',fences:'ok',entry:open('entries'),trip:open('trips'),places:db.places,log:db.log}),
+ entries:a=>rng('entries',a),trips:a=>rng('trips',a),points:()=>Array.from({length:40},(_,i)=>({t:i,lat:47.464-.073*i/39+.012*Math.sin(i/5),lon:7.81+.241*i/39})),
+ startEntry:a=>{db.entries.push({id:id++,start:Date.now(),stop:null,pause:0,place_id:a.place_id||0,note:'',src:'manuell'});return 1},stopEntry:()=>{open('entries').stop=Date.now();return 1},
+ startTrip:()=>{db.trips.push({id:id++,start:Date.now(),stop:null,from_id:0,to_id:0,meters:0,mode:'',note:'',src:'manuell'});return true},stopTrip:()=>{open('trips').stop=Date.now();return 1},
+ saveEntry:sv('entries'),saveTrip:sv('trips'),savePlace:sv('places'),delEntry:rm('entries'),delTrip:rm('trips'),delPlace:rm('places'),set:a=>{db.kv[a.k]=a.v;return 1},perm:no,here:no,find:no,export:no,backup:no,restore:no}})();
+const call=(f,a={})=>JSON.parse(demo?JSON.stringify(mock[f](a)??null):Native.call(f,JSON.stringify(a)));
+
+let tab='heute',S,per='monat',ref=new Date(),lt='zeiten',tm;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',3500)}
+const pn=(id,alt)=>S.places.find(p=>p.id==id)?.name||alt;
+const route=t=>pn(t.from_id,'Unterwegs')+' – '+(t.stop?pn(t.to_id,'anderer Ort'):'…');
+const eRow=(e,d)=>`<button data-a="entry" data-id="${e.id}"><span class="dot"></span><span class="g" style="flex:1"><b>${esc(pn(e.place_id,'Ohne Ort'))}</b><br><span class="mut num">${d?day(e.start)+', ':''}${clock(e.start)}–${e.stop?clock(e.stop):'läuft'}${e.pause?`, ${e.pause} Min. Pause`:''}${e.note?', '+esc(e.note):''}</span></span><b class="num">${hm(dur(e))}</b></button>`;
+const tRow=(t,d)=>`<button data-a="trip" data-id="${t.id}"><span class="dot f"></span><span class="g" style="flex:1"><b>${esc(route(t))}</b><br><span class="mut num">${d?day(t.start)+', ':''}${clock(t.start)}–${t.stop?clock(t.stop):'läuft'}, ${MODES[t.mode||'']}</span></span><b class="num">${km(t.meters)} km</b></button>`;
+const empty=s=>`<div class="mut">${s}</div>`;
+
+const V={
+heute(){const a=mid(Date.now()),q={from:a,to:a+D},E=call('entries',q),T=call('trips',q),e=S.entry,t=S.trip;
+ if(e&&!E.some(x=>x.id==e.id))E.unshift(e);
+ const pos=x=>Math.max(0,Math.min(100,(x-a)/D*100)),bar=(x,c)=>`<i class="${c}" style="left:${pos(x.start)}%;width:${pos(x.stop||Date.now())-pos(x.start)}%"></i>`;
+ const pm=S.perm,need=(S.settings.geoOn||S.settings.trackOn)&&(!pm.fine||!pm.bg||!pm.gps);
+ return `${demo?'<div class="warn">Vorschau mit Beispieldaten. Geofence und Aufzeichnung laufen nur in der installierten App.</div>':''}
+ ${need?'<div class="warn">Die Automatik ist noch nicht bereit. <button data-a="tab" data-k="setup" style="margin-top:8px">Berechtigungen prüfen</button></div>':''}
+ <div class="mut">${day(Date.now())}</div><div class="big num">${hm(E.reduce((s,x)=>s+dur(x),0))}</div>
+ <div class="mut">${e?`Läuft seit ${clock(e.start)}, ${esc(pn(e.place_id,'ohne Ort'))}`:'Keine Arbeitszeit aktiv'}</div>
+ <div class="band">${E.map(x=>bar(x,'')).join('')}${T.map(x=>bar(x,'f')).join('')}<u style="left:${pos(Date.now())}%"></u></div><div class="ax num"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+ <div class="row" style="margin-top:20px">${e?'<button class="g p" data-a="stopEntry">Arbeitszeit stoppen</button>':'<button class="g p" data-a="startEntry">Arbeitszeit starten</button>'}
+ ${t?'<button class="g t" data-a="stopTrip">Fahrt beenden</button>':'<button class="g" data-a="startTrip">Fahrt aufzeichnen</button>'}</div>
+ ${t?`<p class="mut num">Aufzeichnung seit ${clock(t.start)}: ${km(t.meters)} km</p>`:''}
+ <h2>Heute</h2><div class="list">${[...E.map(x=>[x.start,eRow(x)]),...T.map(x=>[x.start,tRow(x)])].sort((x,y)=>y[0]-x[0]).map(x=>x[1]).join('')||empty('Noch nichts erfasst.')}</div>`},
+liste(){const q=range(),z=lt=='zeiten',R=call(z?'entries':'trips',q);
+ return `<h1>Einträge</h1><div class="seg" style="margin-bottom:12px"><button data-a="lt" data-k="zeiten" class="${z?'on':''}">Arbeitszeiten</button><button data-a="lt" data-k="fahrten" class="${z?'':'on'}">Fahrten</button></div>${nav()}
+ <div class="list">${R.map(x=>z?eRow(x,1):tRow(x,1)).join('')||empty('Keine Einträge in diesem Zeitraum.')}</div>
+ <p>${z?'<button data-a="newEntry">Zeit nachtragen</button>':'<button data-a="newTrip">Fahrt nachtragen</button>'}</p>`},
+stat(){const q=range(),E=call('entries',q),T=call('trips',q).filter(t=>t.stop),g=(L,k,f)=>{const o={};L.forEach(x=>{const n=k(x);(o[n]??=[]).push(x)});return Object.entries(o).sort((a,b)=>b[1].length-a[1].length).map(f).join('')};
+ const sum=(L,f)=>L.reduce((s,x)=>s+f(x),0),kind=i=>S.places.find(p=>p.id==i)?.kind,C=T.filter(t=>[kind(t.from_id),kind(t.to_id)].sort().join()=='home,work');
+ const tb=(h,b)=>b?`<table class="num"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${b}</table>`:empty('Keine Daten.');
+ const days=L=>new Set(L.map(e=>mid(e.start))).size;
+ return `<h1>Auswertung</h1>${nav()}<div class="big num">${hm(sum(E,dur))}</div><div class="mut">Arbeitsstunden an ${days(E)} Tagen</div>
+ <h2>Arbeitsorte</h2>${tb(['Ort','Tage','Stunden'],g(E,e=>pn(e.place_id,'Ohne Ort'),([n,L])=>`<tr><td>${esc(n)}</td><td>${days(L)}</td><td>${hm(sum(L,dur))}</td></tr>`))}
+ <h2>Fahrten nach Verkehrsmittel</h2>${tb(['','Fahrten','km','Zeit'],g(T,t=>MODES[t.mode||''],([n,L])=>`<tr><td>${n}</td><td>${L.length}</td><td>${km(sum(L,t=>t.meters))}</td><td>${hm(sum(L,dur))}</td></tr>`))}
+ <h2>Arbeitsweg (pro Weg)</h2>${tb(['Ort','Wege','Ø km','Ø Zeit'],g(C,t=>pn(kind(t.from_id)=='work'?t.from_id:t.to_id),([n,L])=>`<tr><td>${esc(n)}</td><td>${L.length}</td><td>${km(sum(L,t=>t.meters)/L.length)}</td><td>${hm(sum(L,dur)/L.length)}</td></tr>`))}
+ <div class="row" style="margin-top:20px"><button class="g" data-a="csvE">Zeiten als CSV</button><button class="g" data-a="csvT">Fahrten als CSV</button></div>`},
+setup(){const s=S.settings,p=S.perm,ck=(ok,t,k,d)=>`<div class="row"><span class="g"><b>${t}</b><br><span class="mut">${ok?'Bereit':d}</span></span>${ok?'':`<button data-a="perm" data-k="${k}">Öffnen</button>`}</div>`;
+ const sw=(k,t,d)=>`<label class="sw"><span>${t}<br><span class="mut">${d}</span></span><input type="checkbox" data-set="${k}" ${s[k]?'checked':''}></label>`;
+ return `<h1>Orte und Automatik</h1><div class="list">${S.places.map(x=>`<button data-a="place" data-id="${x.id}"><span style="flex:1"><b>${esc(x.name)}</b><br><span class="mut">${KIND[x.kind]}, ${x.radius} m${x.auto_time?', Zeit automatisch':''}${x.auto_track?', Fahrt beim Verlassen':''}</span></span></button>`).join('')||empty('Lege zuerst dein Zuhause und deine Geschäftsstellen an.')}</div>
+ <p><button class="p" data-a="newPlace">Ort hinzufügen</button></p>
+ <h2>Automatik</h2><div class="list">${sw('geoOn','Geofence','Ankunft und Verlassen deiner Orte erkennen')}${sw('trackOn','Bewegung aufzeichnen','Startet beim Verlassen der dafür markierten Orte')}
+ <label class="sw"><span>Fahrt beenden nach Stillstand<br><span class="mut">Minuten, ausserhalb deiner Orte</span></span><input type="number" min="5" max="120" data-num="idleMin" value="${s.idleMin}" style="width:84px"></label>
+ <label class="sw"><span>Kurze Abwesenheit ignorieren<br><span class="mut">Minuten, Arbeitszeit läuft dann weiter</span></span><input type="number" min="0" max="120" data-num="mergeMin" value="${s.mergeMin}" style="width:84px"></label></div>
+ <h2>Berechtigungen</h2><div class="list">${ck(p.gps,'Standort eingeschaltet','gps','Standort am Handy einschalten')}${ck(p.fine,'Genauer Standort','fine','1. «Genau» und «Bei Nutzung der App» wählen')}${ck(p.bg,'Standort im Hintergrund','bg','2. «Immer zulassen» wählen')}${ck(p.note,'Benachrichtigungen','note','Zeigt Start, Stopp und Verkehrsmittel-Frage')}${ck(p.battery,'Akku nicht eingeschränkt','battery','App in der Liste auf «Nicht optimieren» setzen')}</div>
+ <h2>Daten</h2><p class="mut">Alles bleibt auf diesem Gerät. Die App hat keinen Internetzugriff.</p><div class="row"><button class="g" data-a="backup">Sicherung speichern</button><button class="g" data-a="restore">Sicherung einlesen</button></div>
+ <h2>Protokoll</h2><div class="list">${S.log.map(l=>`<div class="mut num">${new Date(l.t).toLocaleDateString('de-CH')} ${clock(l.t)} ${esc(l.msg)}</div>`).join('')||empty('Noch keine Ereignisse.')}</div>`}};
+
+const range=()=>{const y=ref.getFullYear(),m=ref.getMonth();return per=='jahr'?{from:+new Date(y,0,1),to:+new Date(y+1,0,1)}:{from:+new Date(y,m,1),to:+new Date(y,m+1,1)}};
+const nav=()=>`<div class="row" style="margin-bottom:14px"><button data-a="step" data-k="-1" aria-label="Zurück">‹</button><b class="g" style="text-align:center">${per=='jahr'?ref.getFullYear():ref.toLocaleDateString('de-CH',{month:'long',year:'numeric'})}</b><button data-a="step" data-k="1" aria-label="Weiter">›</button><button data-a="per">${per=='jahr'?'Monat':'Jahr'}</button></div>`;
+const TABS={heute:'Heute',liste:'Einträge',stat:'Auswertung',setup:'Orte'};
+function refresh(){S=call('state');if(!S)return;$('#m').innerHTML=V[tab]();$('#n').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-a="tab" data-k="${k}" class="${k==tab?'on':''}">${v}</button>`).join('')}
+function back(){if($('#d').open){$('#d').close();return true}if(tab!='heute'){tab='heute';refresh();return true}return false}
+
+// ---------- Bearbeiten ----------
+const dlg=$('#d');let cur;
+const f=(n,l,t,v,x='')=>`<label for="f_${n}">${l}</label><input id="f_${n}" type="${t}" value="${esc(v)}" ${x}>`;
+const sel=(n,l,v,o)=>`<label for="f_${n}">${l}</label><select id="f_${n}">${o.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const val=n=>$('#f_'+n).value,places=n=>[[0,n],...S.places.map(p=>[p.id,p.name])];
+const foot=(k,ex='')=>`<div class="row" style="margin-top:20px"><button class="g p" data-a="save${k}">Speichern</button><button data-a="close">Abbrechen</button></div>${cur.id?`<div class="row" style="margin-top:10px"><button class="x" data-a="del${k}">Löschen</button>${ex}</div>`:''}`;
+const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+function entryDlg(e){cur=e;show(`<b>Arbeitszeit</b>${f('start','Beginn','datetime-local',iso(e.start))}${f('stop','Ende (leer = läuft noch)','datetime-local',e.stop?iso(e.stop):'')}${f('pause','Pause in Minuten','number',e.pause||0,'min=0')}${sel('place','Ort',e.place_id,places('Ohne Ort'))}${f('note','Notiz','text',e.note)}${foot('Entry')}`)}
+function tripDlg(t){cur=t;const P=t.id?call('points',{id:t.id}):[];show(`<b>Fahrt</b>${track(P)}<label>Verkehrsmittel</label><div class="seg">${Object.entries(MODES).map(([k,v])=>`<button data-a="mode" data-k="${k}" class="${(t.mode||'')==k?'on':''}">${v}</button>`).join('')}</div>${sel('from','Von',t.from_id,places('Unterwegs'))}${sel('to','Nach',t.to_id,places('Anderer Ort'))}${f('start','Beginn','datetime-local',iso(t.start))}${t.id&&!t.stop?'':f('stop','Ende','datetime-local',iso(t.stop))}${f('km','Kilometer','number',km(t.meters),'step=0.1 min=0')}${f('note','Notiz','text',t.note)}${foot('Trip',P.length?'<button data-a="gpx">GPX exportieren</button>':'')}`)}
+function placeDlg(p){cur=p;show(`<b>Ort</b>${f('name','Name','text',p.name)}${sel('kind','Art',p.kind,Object.entries(KIND))}<label for="f_adr">Adresse suchen</label><div class="row"><input id="f_adr" class="g" placeholder="Strasse, Ort"><button data-a="find">Suchen</button></div><p><button data-a="here">Aktuellen Standort übernehmen</button></p><div class="row"><div class="g">${f('lat','Breite','number',p.lat??'','step=any')}</div><div class="g">${f('lon','Länge','number',p.lon??'','step=any')}</div></div>${f('radius','Radius in Metern (empfohlen 150)','number',p.radius,'min=100 max=2000')}
+ <label class="sw" style="margin-top:16px">Arbeitszeit hier automatisch erfassen<input type="checkbox" id="f_at" ${p.auto_time?'checked':''}></label><label class="sw" style="margin-top:12px">Beim Verlassen Fahrt aufzeichnen<input type="checkbox" id="f_tr" ${p.auto_track?'checked':''}></label>${foot('Place')}`)}
+function onPos(a,b,adr){if(!$('#f_lat'))return;$('#f_lat').value=a.toFixed(6);$('#f_lon').value=b.toFixed(6);toast(adr?'Gefunden: '+adr:'Standort übernommen')}
+function track(P){if(P.length<2)return'';const k=Math.cos(P[0].lat*Math.PI/180),X=P.map(p=>p.lon*k),Y=P.map(p=>-p.lat),mn=A=>A.reduce((a,b)=>Math.min(a,b)),mx=A=>A.reduce((a,b)=>Math.max(a,b)),x=mn(X),y=mn(Y),w=mx(X)-x||1e-4,h=mx(Y)-y||1e-4,s=Math.min(300/w,150/h),ox=(330-w*s)/2,oy=(180-h*s)/2,q=i=>[((X[i]-x)*s+ox).toFixed(1),((Y[i]-y)*s+oy).toFixed(1)],e=q(P.length-1),a=q(0);
+ return `<svg viewBox="0 0 330 180" role="img" aria-label="Verlauf der Fahrt"><polyline points="${P.map((_,i)=>q(i).join()).join(' ')}" fill="none" stroke="var(--tripfill)" stroke-width="3" stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><circle cx="${e[0]}" cy="${e[1]}" r="6" fill="var(--ink)"/></svg>`}
+const csv=(n,R)=>call('export',{name:n,mime:'text/csv',text:'\ufeff'+R.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n')});
+const dt=t=>t?iso(t).replace('T',' '):'',stamp=()=>per=='jahr'?ref.getFullYear():iso(ref).slice(0,7);
+const times=()=>{const a=+new Date(val('start')),b=$('#f_stop')?.value?+new Date(val('stop')):null;if(!a)return toast('Beginn fehlt');if(b&&b<a)return toast('Das Ende liegt vor dem Beginn');return[a,b]};
+const done=m=>{dlg.close();refresh();if(m)toast(m)};
+const A={
+ tab(k){tab=k;refresh();scrollTo(0,0)},lt(k){lt=k;refresh()},per(){per=per=='jahr'?'monat':'jahr';refresh()},step(k){ref=per=='jahr'?new Date(ref.getFullYear()+ +k,0,1):new Date(ref.getFullYear(),ref.getMonth()+ +k,1);refresh()},
+ startEntry(){call('startEntry',{place_id:+S.at||0});refresh()},stopEntry(){call('stopEntry');refresh()},startTrip(){if(!call('startTrip'))toast('Standortberechtigung fehlt, siehe «Orte»');refresh()},stopTrip(){call('stopTrip');refresh()},
+ entry(_,id){entryDlg(find('entries',id))},trip(_,id){tripDlg(find('trips',id))},place(_,id){placeDlg(S.places.find(p=>p.id==id))},
+ newEntry(){const n=Date.now();entryDlg({start:n-H,stop:n,place_id:0,note:''})},newTrip(){const n=Date.now();tripDlg({start:n-H,stop:n,from_id:0,to_id:0,meters:0,mode:'',note:''})},
+ newPlace(){const h=!S.places.some(p=>p.kind=='home');placeDlg({name:h?'Zuhause':'',kind:h?'home':'work',radius:150,auto_time:h?0:1,auto_track:1})},
+ mode(k,_,b){cur.mode=k;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b))},close(){dlg.close()},
+ saveEntry(){const t=times();if(!t)return;if(!t[1]&&S.entry&&S.entry.id!=cur.id)return toast('Es läuft bereits eine Arbeitszeit');call('saveEntry',{...(cur.id?{id:cur.id}:{src:'manuell'}),start:keep(t[0],cur.start),stop:keep(t[1],cur.stop),pause:Math.max(0,parseInt(val('pause'))||0),place_id:+val('place'),note:val('note')});done('Gespeichert')},
+ saveTrip(){const t=times();if(!t)return;const o={...(cur.id?{id:cur.id}:{src:'manuell'}),start:keep(t[0],cur.start),mode:cur.mode||'',from_id:+val('from'),to_id:+val('to'),note:val('note')};if($('#f_stop')){if(!t[1])return toast('Ende fehlt');o.stop=keep(t[1],cur.stop)}if(val('km')!=km(cur.meters))o.meters=Math.max(0,+val('km')||0)*1000;call('saveTrip',o);done('Gespeichert')},
+ savePlace(){const a=parseFloat(val('lat')),b=parseFloat(val('lon'));if(!val('name').trim())return toast('Name fehlt');if(!(Math.abs(a)<=90&&Math.abs(b)<=180))return toast('Standort fehlt: Adresse suchen oder Standort übernehmen');call('savePlace',{...(cur.id?{id:cur.id}:{}),name:val('name').trim(),kind:val('kind'),lat:a,lon:b,radius:Math.max(100,+val('radius')||150),auto_time:$('#f_at').checked?1:0,auto_track:$('#f_tr').checked?1:0});done('Gespeichert')},
+ delEntry(){if(confirm('Arbeitszeit löschen?')){call('delEntry',{id:cur.id});done()}},delTrip(){if(confirm('Fahrt samt Verlauf löschen?')){call('delTrip',{id:cur.id});done()}},delPlace(){if(confirm('Ort löschen?')){call('delPlace',{id:cur.id});done()}},
+ here(){toast('Standort wird bestimmt …');call('here')},find(){if(val('adr').trim())call('find',{q:val('adr')})},perm(k){call('perm',{k})},backup(){call('backup')},restore(){if(confirm('Die Sicherung ersetzt alle aktuellen Daten. Fortfahren?'))call('restore')},
+ gpx(){const P=call('points',{id:cur.id});call('export',{name:'fahrt-'+iso(cur.start).slice(0,10)+'.gpx',mime:'application/gpx+xml',text:'<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Zeiterfassung" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+P.map(p=>`<trkpt lat="${p.lat}" lon="${p.lon}"><time>${new Date(p.t).toISOString()}</time></trkpt>`).join('')+'</trkseg></trk></gpx>'})},
+ csvE(){csv('arbeitszeiten-'+stamp()+'.csv',[['Beginn','Ende','Pause (Min.)','Stunden','Ort','Notiz','Erfassung'],...call('entries',range()).reverse().map(e=>[dt(e.start),dt(e.stop),e.pause||0,(dur(e)/H).toFixed(2),pn(e.place_id,''),e.note,e.src])])},
+ csvT(){csv('fahrten-'+stamp()+'.csv',[['Beginn','Ende','Minuten','Von','Nach','km','Verkehrsmittel','Notiz','Erfassung'],...call('trips',range()).reverse().map(t=>[dt(t.start),dt(t.stop),Math.round(dur(t)/6e4),pn(t.from_id,''),pn(t.to_id,''),km(t.meters),MODES[t.mode||''],t.note,t.src])])}};
+// Sekunden behalten, wenn die Minute nicht geändert wurde
+const keep=(n,o)=>n&&o&&iso(n)==iso(o)?o:n;
+const find=(k,id)=>call(k,{from:0,to:4e12}).find(x=>x.id==id);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.k,b.dataset.id,b)});
+document.addEventListener('change',e=>{const s=e.target.dataset;if(s.set){call('set',{k:s.set,v:e.target.checked?'1':'0'});refresh()}if(s.num){const v=Math.max(+e.target.min,Math.min(+e.target.max,parseInt(e.target.value)||0));call('set',{k:s.num,v:String(v)});refresh()}});
+setInterval(()=>{if(tab=='heute'&&!dlg.open&&!document.hidden)refresh()},5000);
+refresh();
+</script></body></html>
