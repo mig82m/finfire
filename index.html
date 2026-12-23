@@ -246,7 +246,7 @@ input[type=range]{display:block;width:60%!important;max-width:240px;margin-left:
   <label class="cap" for="fzz">Verzinsung Freizügigkeit</label><div class="box"><input type="number" id="fzz" min="-5" max="10" step="0.1" value="1"><span>%</span></div>
   <div class="cap small" id="fzinfo" aria-live="polite"></div></div></div>
  <div class="field"><label for="m">Monatlicher Sparbetrag heute</label><div class="box"><input type="number" id="m" min="0" max="100000" step="50" value="2000"><span>CHF</span></div><input type="range" id="mr" min="0" max="5000" step="50" value="2000" aria-label="Sparbetrag Regler">
-  <label class="check single"><input type="checkbox" id="a1"> <span id="a1lbl">Sparbetrag enthält die volle 3a-Einzahlung</span></label>
+  <label class="check single"><input type="checkbox" id="a1" checked> <span id="a1lbl">Sparbetrag enthält die volle 3a-Einzahlung</span></label>
   <div class="married" hidden><label class="check" for="a2">Volle 3a-Einzahlungen im Sparbetrag</label><select id="a2"><option value="0">keine</option><option value="1">1 Einzahlung</option><option value="2">2 Einzahlungen</option></select><div class="cap" id="a2lbl"></div></div></div>
  <div class="field"><label for="r">Jährliche Rendite</label><div class="box"><input type="number" id="r" min="-20" max="30" step="0.1" value="3"><span>%</span></div><input type="range" id="rr" min="0" max="12" step="0.1" value="3" aria-label="Rendite Regler"></div>
  <div class="field"><label for="y">Anzahl Jahre</label><div class="box"><input type="number" id="y" min="1" max="60" step="1" value="20"><span>Jahre</span></div><input type="range" id="yr" min="1" max="60" step="1" value="20" aria-label="Jahre Regler"><div class="need" aria-live="polite"><span class="cap" id="needcap"></span><b id="need"></b></div></div>
@@ -8867,6 +8867,8 @@ async function taxes(){
  // mit PK der Höchstbetrag (höchstens das Einkommen), ohne PK 20 % des Nettoeinkommens
  const pk=[$("pk1").checked,$("pk2").checked],max3=incomes.map((v,i)=>pk[i]?Math.min(A3,v):Math.min(Math.round(v*.2),A3OHNE)),two=married&&incomes.every(v=>v>0),opt=$("a2").options[2];
  opt.hidden=opt.disabled=!two;if(!two&&$("a2").value==="2")$("a2").value="1";
+ if(!window.__a2l){window.__a2l=1;$("a2").addEventListener("change",()=>{window.__a2u=1})}
+ if(married&&!window.__a2u&&($("a2").value==="0"||$("a2").value===window.__a2a)){window.__a2a=two?"2":"1";$("a2").value=window.__a2a}
  const amount=i=>`${chf(max3[i])}${pk[i]?"":" (20 %)"}`;
  $("a1lbl").textContent=`Sparbetrag enthält die volle 3a-Einzahlung (${amount(0)} pro Jahr)`;
  $("a2lbl").textContent=`Höchstbetrag pro Jahr: Person 1 ${amount(0)}${married?`, Person 2 ${amount(1)}`:""}`;
