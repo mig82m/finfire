@@ -8717,7 +8717,7 @@ function update0(){
  const use=inc-m,ahv=ahvBase()/12;
  const later=use*Math.pow(1+inf/100,y),ahvLater=ahvAt(ahv,inf,y*12),useLater=spend(use,y*12)*Math.pow(1+inf/100,y),renten=pension(y*12),c=useLater-ahvLater-renten,w=drawdown(e.total,use,ahv,clamp($("b"),0),inf,y*12);
  const married=$("zv").checked,extra=(married?[0,1]:[0]).map(k=>{const P=pkOf(k),who=married?` Person ${k+1}`:"";return P.mode==="rente"&&P.rente>=.5?` PK-Rente${who} ab 65: ${chf(P.rente)} pro Monat.`:""}).join("")+inflows().map(c=>c.kind==="d3"?` 3a-Einzahlung aus dem Vermögen in Jahr ${Math.floor(c.t/12)+1}: ${chf(-c.net)}.`:` ${c.kind==="pk"?"PK-Kapital":c.kind[0]==="3"?"3a-Gefäss "+c.kind.slice(2):"Freizügigkeit"}${married?` Person ${c.k+1}`:""} in Jahr ${Math.floor(c.t/12)+1}${(c.n0??c.net)<c.gross-.5?" (netto)":""}: ${chf(c.n0??c.net)}.`).join("");
- const info=`Verbrauch heute ${chf(use)}, in ${y} ${y==1?"Jahr":"Jahren"} ${chf(later)} pro Monat.${extra}${use>0&&Math.abs(useLater-later)>=1?` Mit Ruhestandssteuern statt heutiger Steuern: ${chf(useLater)}.`:""}`;
+ const info=`Verbrauch heute ${chf(use)}, in ${y} ${y==1?"Jahr":"Jahren"} ${chf(later)} pro Monat.${extra}${use>0&&Math.abs(useLater-later)>=1?` Mit den Steuern im Ruhestand (${useLater<later?"tiefer":"höher"} als heute) sind es ${chf(useLater)}.`:""}`;
  if(use<=0){$("use").textContent="Reichweite des Kapitals";$("dur").textContent=use<0?"Sparbetrag ist höher als das Einkommen":"Kein Verbrauch: Einkommen wird ganz gespart"}
  else if(!w.used){$("use").textContent=`${info} AHV dann ${chf(ahvLater)} pro Monat`;$("dur").textContent=(renten?"AHV und PK-Rente decken":"AHV deckt")+" den Verbrauch, das Kapital bleibt unangetastet"}
  else{
@@ -9333,7 +9333,7 @@ const lab=$("ktaxbox")&&[...$("ktaxbox").querySelectorAll(".cap")].find(x=>/Kapi
 if(lab)lab.textContent="Kapitalleistungssteuer auf PK-Kapital und Freizügigkeit (einmalig)";
 const host=$("pkout");if(!host)return;
 const p=document.createElement("div");p.hidden=true;
-p.innerHTML='<h3 class="pkh">Kapitalleistungssteuer (PK-Kapital und Freizügigkeit)</h3><div class="total" id="ktO"></div><ul id="ktOl" class="cap" style="margin:6px 0 0;padding-left:18px"></ul><p class="cap small">Einmalig bei der Auszahlung. Bezüge im selben Kalenderjahr werden zusammengerechnet; der Steuersatz je Quelle ist der gemeinsame Durchschnittssatz dieses Jahres.</p>';
+p.innerHTML='<h3 class="pkh">Kapitalleistungssteuer (Kapitalbezüge aus 3a, PK und Freizügigkeit)</h3><div class="total" id="ktO"></div><ul id="ktOl" class="cap" style="margin:6px 0 0;padding-left:18px"></ul><p class="cap small">Einmalig bei der Auszahlung. Bezüge im selben Kalenderjahr werden zusammengerechnet; der Steuersatz je Quelle ist der gemeinsame Durchschnittssatz dieses Jahres.</p>';
 host.after(p);
 const upd=()=>{try{
  const box=$("ktaxbox"),show=!!box&&!box.hidden;p.hidden=!show;if(!show)return;
@@ -10771,12 +10771,16 @@ const cv=document.createElement("canvas").getContext("2d");
 const wid=(s,sz,bold)=>{cv.font=(bold?"bold ":"")+sz+"px Arial, Helvetica, sans-serif";return cv.measureText(s).width};
 const vis=e=>e.getClientRects().length>0,INL=new Set(["SPAN","B","STRONG","A","SMALL","I","EM","BR","SUP","SUB"]);
 const keyCol=k=>{const de=document.documentElement,old=de.getAttribute("data-theme");let r=[.35,.35,.35];try{de.setAttribute("data-theme","light");const s=document.createElement("i");s.style.cssText="display:block;width:1px;height:1px;background:var(--c)";k.append(s);const c=getComputedStyle(s).backgroundColor;s.remove();const cn=document.createElement("canvas");cn.width=cn.height=1;const g=cn.getContext("2d",{willReadFrequently:true});g.fillStyle="#ff00ff";g.fillRect(0,0,1,1);g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;if(!(d[0]===255&&d[1]===0&&d[2]===255))r=[d[0]/255,d[1]/255,d[2]/255]}catch(e){}finally{if(old===null)de.removeAttribute("data-theme");else de.setAttribute("data-theme",old)}return r};
+const bgCol=e=>{let r=[.42,.45,.49];try{const c=getComputedStyle(e).backgroundColor,cn=document.createElement("canvas");cn.width=cn.height=1;const g=cn.getContext("2d",{willReadFrequently:true});g.fillStyle="#ff00ff";g.fillRect(0,0,1,1);g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;if(!(d[0]===255&&d[1]===0&&d[2]===255))r=[d[0]/255,d[1]/255,d[2]/255]}catch(x){}return r};
 const collect=()=>{const bl=[];const walk=e=>{for(const c of e.children){const tag=c.tagName.toUpperCase();
  if(c===msg||c.classList.contains("act")||/^(SCRIPT|STYLE|BUTTON|SUMMARY|INPUT|SELECT|LABEL)$/.test(tag))continue;
  if(tag==="SVG"){const r=c.getBoundingClientRect();if(vis(c)&&r.width>20&&r.height>20)bl.push({t:"img",el:c});continue}
  if(!vis(c))continue;
  if(tag==="H2"||tag==="H3"){bl.push({t:"h",s:tag==="H2"?13:11,x:c.textContent.replace(/\s+/g," ").trim()});continue}
  if(c.classList.contains("split")&&c.children.length&&[...c.children].every(k=>k.classList.contains("key"))){const it=[...c.children].filter(vis).map(k=>({x:k.textContent.replace(/\s+/g," ").trim(),c:keyCol(k),p:k.classList.contains("keyp")})).filter(i=>i.x);if(it.length)bl.push({t:"leg",it});continue}
+ if(tag==="TABLE"){const rows=[...c.rows].filter(r=>r.getClientRects().length).map(r=>({c:[...r.cells].map(k=>k.textContent.replace(/\s+/g," ").trim()),th:r.parentNode.tagName==="THEAD"||[...r.cells].every(k=>k.tagName==="TH"),tot:r.classList.contains("tot")}));if(rows.length)bl.push({t:"tbl",rows});continue}
+ if(/^pkbar/.test(c.id)){const tw=c.getBoundingClientRect().width||1,it=[...c.children].map(k=>({x:k.textContent.trim(),w:k.getBoundingClientRect().width/tw,c:bgCol(k)})).filter(i=>i.w>.004);if(it.length)bl.push({t:"bar",it});continue}
+ if(/^pkpath/.test(c.id)){const it=[...c.children].map(r=>{const sp=r.querySelectorAll(":scope>span"),inn=r.querySelector(":scope>div>div");const w=inn?inn.getBoundingClientRect().width/((inn.parentNode.getBoundingClientRect().width)||1):0;return{a:sp[0]?sp[0].textContent.trim():"",v:sp[1]?sp[1].textContent.trim():"",w,c:inn?bgCol(inn):[.42,.45,.49]}}).filter(i=>i.a);if(it.length)bl.push({t:"path",it});continue}
  const leaf=![...c.children].some(k=>!INL.has(k.tagName.toUpperCase()));
  if(leaf){const x=[...c.childNodes].map(n=>n.textContent).join(" ").replace(/\s+/g," ").replace(/ ([.,;:])/g,"$1").trim();if(x){const big=c.classList.contains("total")||c.classList.contains("dur");bl.push({t:"p",s:big?13:9.5,b:big,g:c.classList.contains("cap")&&!big,x})}continue}
  walk(c)}};walk(out);return bl};
@@ -10830,7 +10834,12 @@ const build=async()=>{let bl=collect().concat(disclaimer());const PW=595.28,PH=8
    if(y+h>BOT)np();b.cs.forEach((c,i)=>{const x=M+i*(cw+gap),v=V[i];rect(x,y,cw,h,[.945,.955,.97]);rect(x,y,3.5,h,RED);txt(x+pd,y+17,c.l,8.5,false,GR);v.ln.forEach((l,k)=>txt(x+pd,y+25+v.sz*.8+k*v.sz*1.25,l,v.sz,true,INK));let yy=y+v.end+4;L[i].forEach(l=>{txt(x+pd,yy+8,l,8.5,false,[.3,.33,.37]);yy+=11.5})});y+=h+12;continue}
   if(b.t==="p"){const lh=b.s*1.36,L=wrap(b.x,b.s,b.b,CW);
    for(const l of L){if(y+lh>BOT)np();txt(M,y+b.s,l,b.s,b.b,b.g?[.4,.43,.47]:null);y+=lh}y+=b.b?3:3.5;continue}
-  if(b.t==="img"){const im=b.im;if(!im)continue;imgs.push(im);const w=CW,h=Math.min(w*im.ar,330),ww=h/im.ar;if(y+h>BOT)np();const n=imgs.length;pg.im.push(n);ops.push("q "+ww.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+M+" "+(PH-y-h).toFixed(2)+" cm /Im"+n+" Do Q");y+=h+8}}
+   if(b.t==="bar"){const h=17;if(y+h+6>BOT)np();let x=M;for(const i of b.it){const w=i.w*CW;rect(x,y,w,h,i.c);if(wid(i.x,8,true)<w-6)txt(x+4,y+11.5,i.x,8,true,[1,1,1]);x+=w}y+=h+8;continue}
+  if(b.t==="path"){const rh=11.5,lw=24,vw=58;for(const i of b.it){if(y+rh>BOT)np();txt(M,y+8,i.a,8,false,[.3,.33,.37]);rect(M+lw,y+1.5,CW-lw-vw,7,[.93,.94,.96]);rect(M+lw,y+1.5,Math.max(1,i.w*(CW-lw-vw)),7,i.c);const v=i.v;txt(M+CW-wid(v,8,false),y+8,v,8,false,[.13,.15,.18]);y+=rh}y+=6;continue}
+  if(b.t==="tbl"){const R=b.rows,n=Math.max(...R.map(r=>r.c.length)),sz=n>6?7.5:8.5,pad=3;let w0=Math.max(...R.map(r=>wid(r.c[0]||"",sz,r.tot||r.th)))+pad*2;w0=Math.min(Math.max(w0,40),CW*(n>4?.26:.55));const wr=(CW-w0)/Math.max(1,n-1),rh=sz+7;
+   const row=(r,hd)=>{const bold=r.th||r.tot;for(let k=0;k<n;k++){let t=r.c[k]||"",s2=sz;const cw=k?wr:w0;while(s2>6&&wid(t,s2,bold)>cw-pad*2)s2-=.25;if(wid(t,s2,bold)>cw-pad*2){while(t.length>1&&wid(t+"…",s2,bold)>cw-pad*2)t=t.slice(0,-1);t+="…"}const tw=wid(t,s2,bold),x0=k?M+w0+(k-1)*wr:M;txt(k?x0+cw-pad-tw:x0+pad,y+sz+2.5,t,s2,bold,r.th?[.3,.33,.37]:null)}rect(M,y+rh-.5,CW,.5,r.th?GR:LN);y+=rh};
+   const hd=R.filter(r=>r.th),body=R.filter(r=>!r.th);if(y+rh*(hd.length+2)>BOT)np();hd.forEach(r=>row(r));for(const r of body){if(y+rh>BOT){np();hd.forEach(q=>row(q))}row(r)}y+=6;continue}
+ if(b.t==="img"){const im=b.im;if(!im)continue;imgs.push(im);const w=CW,h=Math.min(w*im.ar,330),ww=h/im.ar;if(y+h>BOT)np();const n=imgs.length;pg.im.push(n);ops.push("q "+ww.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+M+" "+(PH-y-h).toFixed(2)+" cm /Im"+n+" Do Q");y+=h+8}}
  const N=pages.length;pages.forEach((p,i)=>{rect(M,PH-40,CW,.6,LN,p.ops);txt(M,PH-27,"finfire.ch · Modellrechnung, keine Anlage-, Steuer- oder Rechtsberatung",7.5,false,[.5,.53,.57],p.ops);const t="Seite "+(i+1)+" von "+N;txt(PW-M-wid(t,7.5,false),PH-27,t,7.5,false,[.5,.53,.57],p.ops)});
  const ch=[];let pos=0;const offs=[];const put=x=>{const b=typeof x==="string"?Uint8Array.from(x,c=>c.charCodeAt(0)&255):x;ch.push(b);pos+=b.length};
  const num=n=>{offs[n]=pos;put(n+" 0 obj\n")};
