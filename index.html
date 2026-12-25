@@ -420,9 +420,12 @@ show();
 const $=id=>document.getElementById(id),mf=$("m").closest(".field");
 const lab=document.querySelector('label[for="m"]');if(lab)lab.textContent="Sparrate pro Monat (inkl. 3a)";
 const mode=document.createElement("fieldset");mode.className="field";
-mode.innerHTML='<legend>Erfassung der Ausgaben</legend><div style="display:flex;align-items:center;gap:12px"><span id="bl">Einfach</span><label class="switch" for="bd"><input type="checkbox" role="switch" id="bd" aria-label="Detailliert erfassen"></label><span id="bt">Detailliert</span></div><div class="cap small" style="margin-top:6px">Links: Einkommen minus Sparrate = Ausgaben. Rechts: Miete und Krankenkasse separat erfassen.</div>';
+mode.innerHTML='<legend>Erfassung der Ausgaben</legend><div style="display:flex;align-items:center;gap:12px"><span id="bl">Einfach</span><label class="switch" for="bd"><input type="checkbox" role="switch" id="bd" aria-label="Detailliert erfassen"></label><span id="bt">Detailliert</span></div><div class="cap small" style="margin-top:6px">Einfach: Einkommen minus Sparrate = Ausgaben. Detailliert: Ausgaben nach dem Raiffeisen Budgetrechner erfassen, Miete und Krankenkasse mit eigener Teuerung (unter Parameter).</div>';
 const det=document.createElement("div");det.hidden=true;
-det.innerHTML='<div class="field"><label for="miete">Miete inkl. Nebenkosten</label><div class="box"><input type="number" id="miete" min="0" max="100000" step="50" value="1800"><span>CHF</span></div><div class="cap small">pro Monat, Beispielwert</div></div><div class="field"><label for="kk">Krankenkasse</label><div class="box"><input type="number" id="kk" min="0" max="100000" step="10" value="450"><span>CHF</span></div><div class="cap small">pro Monat, Beispielwert</div><div class="cap small" style="margin-top:6px"><span id="kkdata"></span> Franchise und Modell wählst du auf <a href="https://www.priminfo.ch" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">priminfo.ch ›</a>, die Monatsprämie trägst du oben ein. Das Geschlecht beeinflusst die Grundversicherungsprämie nicht.</div></div>';
+const FL=(id,l,v,h)=>`<div class="field"><label for="${id}">${l}</label><div class="box"><input type="number" id="${id}" min="0" max="100000" step="10" value="${v}"><span>CHF</span></div>${h?`<div class="cap small">${h}</div>`:""}</div>`;
+const KKB='<div class="field"><label for="kk">Krankenkasse</label><div class="box"><input type="number" id="kk" min="0" max="100000" step="10" value="500"><span>CHF</span></div><div class="cap small">pro Monat für den ganzen Haushalt. Automatisch: 500 pro Erwachsenen und 150 pro Kind, anpassbar.</div><div class="cap small" style="margin-top:6px"><span id="kkdata"></span> Franchise und Modell wählst du auf <a href="https://www.priminfo.ch" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">priminfo.ch ›</a>, die Monatsprämie trägst du oben ein. Das Geschlecht beeinflusst die Grundversicherungsprämie nicht.</div></div>';
+const MIB='<div class="field"><label for="miete">Miete inkl. Nebenkosten</label><div class="box"><input type="number" id="miete" min="0" max="100000" step="50" value="1800"><span>CHF</span></div><div class="cap small">pro Monat, Beispielwert</div></div>';
+det.innerHTML='<div class="cap small" style="margin-bottom:8px">Gliederung nach dem <a href="https://www.raiffeisen.ch/content/dam/www/rch/pdf/produkte/vorsorgen/download/vorsorge/de/budgetrechner-interaktiv.pdf" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">Raiffeisen Budgetrechner (PDF) ›</a> Alle Beträge pro Monat. Steuern und Sparrate kommen aus der Berechnung.</div><h3 class="small" style="margin:10px 0 4px">Ausgaben</h3>'+MIB+FL("bhyp","Selbstgenutztes Wohneigentum",0,"Hypothekarzinsen, direkte Amortisationen, Nebenkosten, Unterhalt. Bei Miete leer lassen.")+KKB+FL("bali","Alimente und Unterstützungszahlungen",0,"Kinder, Ex-Partner, Eltern")+FL("bausb","Ausbildungskosten Kinder",0,"Automatisch 500 pro Kind, anpassbar")+'<h3 class="small" style="margin:14px 0 4px">Lebenshaltungskosten</h3>'+FL("bhh","Haushalt",0,"Nahrung, Getränke, Restaurantbesuche")+FL("bfv","Feste Verpflichtungen (ohne Wohnkosten)",0,"Hausrat- und Privathaftpflichtversicherung, Telefon, Internet, Radio, TV, öffentlicher Verkehr")+FL("bpa","Persönliche Auslagen",0,"Kleider, Schuhe, Coiffeur, Freizeit, Hobbys, Musik")+FL("bmot","Motorfahrzeug oder Motorrad",0,"Steuern, Versicherungen, Treibstoff, Service, Parkplatz, Leasing")+FL("bfer","Ferien",0,"")+FL("bges","Gesundheit (ohne Krankenkassenprämie)",0,"Arzt, Zahnarzt, Optiker, Medikamente, Franchise, Massagen")+FL("bson","Sonstiges",0,"Haushaltshilfe, Zeitschriften, Spenden, Geschenke, Unvorhergesehenes");
 const tab=document.createElement("div");tab.className="field";
 tab.innerHTML='<table class="pkt" aria-live="polite"><thead><tr><th>Pro Monat</th><th>CHF</th></tr></thead><tbody id="btb"></tbody></table><p class="cap small" id="bnote"></p>';
 mf.before(mode,det);mf.after(tab);
@@ -467,8 +470,10 @@ const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?0:Math.max(0,v)};
 function a3(incs){const married=$("zv").checked,cnt=married?+$("a2").value:($("a1").checked?1:0);let s=0;
  for(let k=0;k<cnt;k++){const pk=$("pk"+(k+1))&&$("pk"+(k+1)).checked;s+=pk?7373:Math.min(.2*(incs[k]||0),36864)}
  return s/12}
+let autoNote="";$("m").addEventListener("input",e=>{if(e.isTrusted)autoNote=""},true);
 function refresh(){
  let inc,incs;try{const a=annual();inc=a.total/12;incs=a.incomes}catch(e){return}
+ {const mar=$("zv").checked,k=Math.max(0,Math.round(num("kids"))),ck=mar+"|"+k;if(window.__kc!==ck){window.__kc=ck;const la=window.__la=window.__la||{kk:500,bausb:0},T={kk:(mar?2:1)*500+k*150,bausb:k*500};for(const id in T){const e=$(id);if(e&&+e.value===la[id]){e.value=T[id];e.dispatchEvent(new Event("input",{bubbles:true}))}la[id]=T[id]}}}
  const detailed=$("bd").checked,m=num("m");det.hidden=!detailed;$("bl").style.fontWeight=detailed?400:700;
  {const bd=$("pkbd")&&$("pkbd").value,yr=bd?+bd.slice(0,4):0,age=yr?2027-yr:null,cls=age===null?"":age<=18?"Kinder bis 18":age<=25?"junge Erwachsene 19–25":"Erwachsene ab 26",o=$("ort")&&$("ort").value.trim();
   $("kkdata").textContent=`Für die Prämienberechnung: Wohnort ${o||"(noch nicht erfasst)"}, Jahrgang ${yr||"(noch nicht erfasst)"}${cls?` (${cls})`:""}.`}$("bt").style.fontWeight=detailed?700:400;
@@ -479,16 +484,17 @@ function refresh(){
   h=R(LNK,fmt(inc))+R("Ausgaben (Einkommen minus Sparrate)",fmt(inc-m))+R("Sparrate",fmt(m),"tot");
  }else{
   let tax=null;try{if(RET.work>0)tax=RET.work}catch(e){}
-  const miete=num("miete"),kk=num("kk"),konsum=tax===null?null:inc-miete-kk-tax-m;
-  h=R(LNK,fmt(inc))+R("Miete inkl. Nebenkosten",fmt(miete))+R("Krankenkasse",fmt(kk))
+  const miete=num("miete"),kk=num("kk"),P=[["Miete inkl. Nebenkosten",miete,1],["Selbstgenutztes Wohneigentum",num("bhyp")],["Krankenkasse",kk,1],["Alimente und Unterstützungszahlungen",num("bali")],["Ausbildungskosten Kinder",num("bausb")],["Haushalt",num("bhh")],["Feste Verpflichtungen",num("bfv")],["Persönliche Auslagen",num("bpa")],["Motorfahrzeug oder Motorrad",num("bmot")],["Ferien",num("bfer")],["Gesundheit",num("bges")],["Sonstiges",num("bson")]],sum=P.reduce((x,p)=>x+p[1],0),konsum=tax===null?null:inc-sum-tax-m;
+  h=R(LNK,fmt(inc))+P.filter(p=>p[1]>0||p[2]).map(p=>R(p[0],fmt(p[1]))).join("")
    +R('<a href="#grunddaten" id="stl" style="color:var(--dep);font-weight:600">Steuern ›</a> <span class="cap">(aus der Berechnung)</span>',tax===null?"–":fmt(tax))
-   +R("Konsumausgaben (Differenz)",konsum===null?"–":fmt(konsum))
+   +R("Nicht zugeordnet (Differenz)",konsum===null?"–":`<span class="${konsum<0?"nz-n":"nz-p"}">${fmt(konsum)}</span>`)
    +R("Sparrate",fmt(m),"tot")+R('<span class="cap">davon 3a-Einzahlung (aus der Eingabe)</span>',`<span class="cap">${fmt(a3(incs))}</span>`);
   if(tax===null)note="Steuern erscheinen, sobald der Wohnort auf der Seite Grunddaten bestätigt ist.";
-  else if(konsum<0)note=`Miete, Krankenkasse, Steuern und Sparrate übersteigen das Einkommen um ${fmt(-konsum)}.`;
-  else note="Konsumausgaben = Einkommen minus Miete, Krankenkasse, Steuern und Sparrate. Die Ausgaben der Berechnung bleiben Einkommen minus Sparrate.";
+  else if(konsum<0){const nm=Math.max(0,Math.floor(m+konsum));if(nm<m&&document.activeElement!==$("m")){autoNote=`Die Sparrate wurde automatisch von ${fmt(m)} auf ${fmt(nm)} reduziert, damit das Budget aufgeht.`;$("m").value=nm;$("m").dispatchEvent(new Event("input",{bubbles:true}));return}note=`Auch ohne Sparrate übersteigen die erfassten Posten und die Steuern das Einkommen um ${fmt(-konsum)}.`}
+  else note="Nicht zugeordnet = Einkommen minus erfasste Posten, Steuern und Sparrate. Die Ausgaben der Berechnung bleiben Einkommen minus Sparrate.";
  }
- $("btb").innerHTML=h;$("bnote").textContent=note;
+ if(autoNote&&detailed)note=autoNote+" "+note;
+ if($("btb").__h!==h){$("btb").__h=h;$("btb").innerHTML=h}$("bnote").textContent=note;
  try{bb.hidden=!rate.have.some(d=>d.saved<0)}catch(e){}
  try{risk()}catch(e){}
 }
@@ -496,6 +502,96 @@ for(const ev of ["input","change"])document.addEventListener(ev,()=>setTimeout(r
 window.addEventListener("hashchange",refresh);
 $("btb").addEventListener("click",e=>{if(e.target.closest("#stl"))setTimeout(()=>{const o=$("ort");if(o){o.scrollIntoView({block:"center"});o.focus()}},100)});
 setInterval(refresh,700);refresh();
+})();
+</script>
+<script>
+/* Budget «Erweitert»: dritte Stufe des Reglers, zusätzliche Lasche mit Vergleich zur Haushaltsbudgeterhebung (BFS) */
+(()=>{
+const $=id=>document.getElementById(id),G=window.__groups,bi=G.findIndex(g=>g.id==="budget"),bd=$("bd");
+if(!bd||bi<0)return;
+const st=document.createElement("style");
+st.textContent=".nz-p{color:#1b7a43}.nz-n{color:#d32f2f;font-weight:700}@media (prefers-color-scheme:dark){.nz-p{color:#5fd08a}.nz-n{color:#ff6b6b}}[data-theme=dark] .nz-p{color:#5fd08a}[data-theme=dark] .nz-n{color:#ff6b6b}.seg3{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}.seg3 label{margin:0!important;padding:8px 14px;cursor:pointer;font:600 14px Inter,system-ui,sans-serif;color:var(--muted);display:block!important;width:auto!important}.seg3 input{position:absolute;opacity:0;pointer-events:none}.seg3 label:has(input:checked){background:var(--dep);color:#fff}.seg3 label:has(input:focus-visible){outline:2px solid var(--dep);outline-offset:-2px}.bvg td:not(:first-child),.bvg th:not(:first-child){text-align:right;white-space:nowrap}.bvg td,.bvg th{padding:8px 0 8px 14px}.bvg td:first-child,.bvg th:first-child{padding-left:0}.bvg .g{color:#1b7a43;font-weight:600}.bvg .w{color:#a35a00;font-weight:600}[data-theme=dark] .bvg .g{color:#5fd08a}[data-theme=dark] .bvg .w{color:#f0b04a}.bvc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.bvc div{border:1px solid var(--line);border-radius:8px;padding:10px}.bvc .k{font-size:12px;color:var(--muted)}.bvc .v{font:700 20px \"Space Grotesk\",system-ui,sans-serif}";
+document.head.append(st);
+/* Regler: Einfach | Detailliert | Erweitert (der bestehende Schalter #bd bleibt als Zustand für «detailliert oder erweitert») */
+const fs=bd.closest("fieldset"),row=fs.querySelector("div");
+row.removeAttribute("style");
+row.innerHTML='<div class="seg3" role="radiogroup" aria-label="Erfassung der Ausgaben"><label><input type="radio" name="bmode" value="0" checked><span>Einfach</span></label><label><input type="radio" name="bmode" value="1"><span>Detailliert</span></label><label><input type="radio" name="bmode" value="2"><span>Erweitert</span></label></div><input type="checkbox" id="bd" hidden aria-hidden="true"><span id="bl" hidden></span><span id="bt" hidden></span>';
+const hint=fs.querySelector(".cap");if(hint)hint.textContent="Einfach: Einkommen minus Sparrate = Ausgaben. Detailliert: Ausgaben nach dem Raiffeisen Budgetrechner erfassen, Miete und Krankenkasse mit eigener Teuerung (unter Parameter). Erweitert: zusätzlich erscheint eine neue Lasche «Budget-Vergleich», auf der dein Budget mit den statistischen Werten des Bundesamts für Statistik (Haushaltsbudgeterhebung) verglichen wird.";
+/* Lasche */
+const inp=document.querySelector('section[aria-label="Eingaben"]'),p=document.createElement("div");p.hidden=true;p.id="page-bvgl";
+const h2=document.createElement("h2");h2.className="pgh";h2.textContent="Budget-Vergleich";p.append(h2);
+const box=document.createElement("div");p.append(box);inp.appendChild(p);
+const btn=document.createElement("button");btn.type="button";btn.textContent="Budget-Vergleich";btn.hidden=true;btn.addEventListener("click",()=>{location.hash="bvgl"});
+G[bi].btn.after(btn);const g={id:"bvgl",name:"Budget-Vergleich",page:p,btn,off:true};G.splice(bi+1,0,g);
+let erw=false;
+const setMode=v=>{erw=v===2;const b=$("bd");b.checked=v>=1;b.dispatchEvent(new Event("change",{bubbles:true}));g.off=!erw;btn.hidden=!erw;if(!erw&&location.hash==="#bvgl")location.hash="budget";{const y=scrollY;window.dispatchEvent(new Event("hashchange"));scrollTo(0,y)}if(erw)render()};
+fs.addEventListener("change",e=>{if(e.target.name==="bmode")setMode(+e.target.value)});
+/* Vergleich */
+const REF={ink:10449,kon:5244,fer:249,mie:1082,kk:752,spa:1578},fm=v=>("CHF "+Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"’")).replace("-","−"),pc=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",")+" %";
+const num=id=>{const v=parseFloat(($(id)||{}).value);return isNaN(v)?0:Math.max(0,v)},txt=id=>{const e=$(id);const m=e?e.textContent.replace(/[’'\s]/g,"").match(/CHF(\d+)/):null;return m?+m[1]:0};
+function render(){
+ if(!erw)return;
+ let inc=0;try{inc=annual().total/12}catch(e){return}
+ const m=num("m"),kk=num("kk"),ali=num("bali"),mie=num("miete")+num("bhyp"),fer=num("bfer");
+ let tax=null;try{if(RET.work>0)tax=RET.work}catch(e){}
+ const ents=num("bhh")+num("bfv")+num("bpa")+num("bmot")+num("bges")+num("bson")+num("bausb")+mie+fer;
+ const kon=Math.max(0,inc-m-(tax||0)-kk-ali);
+ let br=(txt("pkB")+(($("zv")&&$("zv").checked)?txt("pkB_2"):0))/12;const est=!(br>0);if(est)br=inc/0.88;
+ const mar=!!($("zv")&&$("zv").checked),kids=Math.round(num("kids")),pers=(mar?2:1)+kids;
+ const I=[["Einkommen (brutto)",br,REF.ink,1,1],["Konsumausgaben",kon,REF.kon,0,1],["Ferien",fer,REF.fer,0,1],["Miete / Hypothekarzins",mie,REF.mie,0,1],["Krankenkasse (Grundversicherung)",kk,REF.kk,0,1],["Sparen",m,REF.spa,1,1]];
+ const rows=I.map(([n,v,r,good])=>{const d=v-r,pp=r?d/r*100:0,ok=good?d>=0:d<=0,c=ok?"g":"w";return `<tr><td>${n}</td><td>${fm(v)}</td><td>${fm(r)}</td><td class="${c}">${d>0?"+":d<0?"−":"±"}${fm(Math.abs(d)).slice(4)} (${pp>0?"+":pp<0?"−":"±"}${Math.abs(Math.round(pp))} %)</td></tr>`}).join("");
+ const Q=[["Konsumausgaben",kon,REF.kon,0],["Miete / Hypothekarzins",mie,REF.mie,0],["Krankenkasse",kk,REF.kk,0],["Ferien",fer,REF.fer,0],["Sparen (Sparquote)",m,REF.spa,1]];
+ const qrows=Q.map(([n,v,r,good])=>{const a=br?v/br*100:0,b=r/REF.ink*100,d=a-b,ok=good?d>=0:d<=0;return `<tr><td>${n}</td><td>${pc(a)}</td><td>${pc(b)}</td><td class="${ok?"g":"w"}">${d>0?"+":d<0?"−":"±"}${pc(Math.abs(d)).replace(" %","")} Pkt.</td></tr>`}).join("");
+ const bb="https://budgetberatung.ch/fileadmin/budgetberatung.ch/Downloads/DE/RL_BB_mit_WZ/25_26_BB_",kk3=Math.min(kids,3),ff=kids===0?(mar?"Paare":"Einzelperson"):(mar?"Fam":"Eineltern")+kk3+"Kind",fn=kids===0?(mar?"Paare ohne Kinder":"Einzelperson"):(mar?"Familien":"Ein-Eltern-Familien")+" mit "+kk3+(kk3===1?" Kind":" Kindern");
+ const sq=br?m/br*100:0,mq=br?mie/br*100:0;
+ const hh=pers===1?"Dein Haushalt ist mit 1 Person kleiner als der BFS-Durchschnitt (2,09 Personen): Miete, Ferien und Konsum liegen typischerweise darunter.":pers>=3?`Dein Haushalt ist mit ${pers} Personen grösser als der BFS-Durchschnitt (2,09 Personen): Konsum und Miete liegen typischerweise darüber.`:"Dein Haushalt hat 2 Personen und liegt nahe am BFS-Durchschnitt (2,09 Personen).";
+ if(window.__bvNew){const H=window.__bvNew({fm,pc,REF,br,kon,fer,mie,kk,m,inc,sq,mq,mar,kids,pers,est,tax,hh,fn,ff,bb});if(box.__h!==H){const dt=box.querySelector("details"),op=dt&&dt.open;box.__h=H;box.innerHTML=H;if(op)box.querySelector("details").open=true}return}
+ box.innerHTML=`<p class="cap small">Die Werte stammen aus dem Budget (Lasche Budget, Einkommen und Steuern) und werden den Durchschnittswerten der Schweizer Haushalte gegenübergestellt (Haushaltsbudgeterhebung, Bundesamt für Statistik). Alle Beträge pro Monat.</p>
+ <div class="bvc"><div><div class="k">Zivilstand und Haushalt</div><div class="v">${mar?"Verheiratet":"Alleinstehend"}</div><div class="k">${pers} ${pers===1?"Person":"Personen"}${kids?`, ${kids} ${kids===1?"Kind":"Kinder"}`:""}</div></div><div><div class="k">Sparquote</div><div class="v">${pc(sq)}</div><div class="k">BFS-Schnitt 15,1 %</div></div><div><div class="k">Mietquote</div><div class="v">${pc(mq)}</div><div class="k">BFS-Schnitt 10,4 %</div></div></div>
+ <table class="pkt bvg"><thead><tr><th>Posten</th><th>Du</th><th>BFS-Ø</th><th>Abweichung</th></tr></thead><tbody>${rows}</tbody></table>
+ <h3 class="small" style="margin:16px 0 4px">Anteil am Bruttoeinkommen (einkommensbereinigt)</h3>
+ <table class="pkt bvg"><thead><tr><th>Posten</th><th>Du</th><th>BFS-Ø</th><th>Differenz</th></tr></thead><tbody>${qrows}</tbody></table>
+ <p class="cap small" style="margin-top:8px">${hh} ${est?"Das Bruttoeinkommen ist grob aus dem Nettoeinkommen geschätzt (Nettolohn geteilt durch 0,88), solange auf der Seite Pensionskasse kein Bruttolohn berechnet ist. ":"Das Bruttoeinkommen stammt aus der Rückrechnung auf der Seite Pensionskasse. "}Konsumausgaben = Nettoeinkommen minus Sparrate, Steuern, Krankenkasse und Alimente${tax===null?" (Steuern fehlen noch: bitte den Wohnort auf der Seite «Wohnort und Steuern» bestätigen, sonst sind die Konsumausgaben zu hoch)":""}.</p>
+ <p class="cap small">Wohnkosten: ${pc(inc?mie/inc*100:0)} des Nettoeinkommens. Richtwert der Budgetberatung Schweiz: etwa ein Viertel, inklusive Nebenkosten bis zu einem Drittel. <b>Musterbudgets für deinen Haushalt</b> (${fn}, Stand 2025/2026): <a href="${bb}${ff}_mW.pdf" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">budgetberatung.ch ›</a></p>
+ <p class="cap small"><b>Wie lesen?</b> Die Referenzwerte sind Durchschnitte aller privaten Haushalte, keine Richtwerte. Nach Zivilstand oder Einkommensklasse getrennte Frankenwerte liegen hier nicht vor: Der Einkommensbezug erfolgt über die Anteile am Bruttoeinkommen, der Zivilstand über die Haushaltsgrösse. <b>Datenstand:</b> Einkommen, Konsum und Sparen HABE 2024; Miete und Ferien HABE 2023; Krankenkasse 2024 abgeleitet (7,2 % des Bruttoeinkommens). Quelle: <a href="https://statistik.admin.ch/de/asset/37023082" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">BFS, Haushaltseinkommen und -ausgaben ›</a> <a href="https://www.bfs.admin.ch/de/newnsb/6f7-asx4KxXe" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">Medienmitteilung ›</a></p>`;
+}
+for(const ev of ["input","change"])document.addEventListener(ev,()=>setTimeout(render,80),true);
+window.addEventListener("hashchange",render);setInterval(render,1000);
+})();
+</script>
+<script>
+/* Budget-Vergleich: Kartenlayout mit Abweichungsbalken (mobil lesbar) */
+(()=>{
+const st=document.createElement("style");
+st.textContent=".bvc>div>div{border:0!important;padding:0!important;border-radius:0!important;margin:0}.bvr{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px;background:var(--panel,transparent)}.bvr .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.bvr .h b{font-weight:600}.bvr .chip{font:600 13px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}.bvr .n{display:flex;justify-content:space-between;gap:10px;margin:6px 0 8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.bvr .n b{color:var(--fg);font-weight:600}.bvr .sc{position:relative;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bvr .sc:after{content:\"\";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--fg);opacity:.45}.bvr .sc i{position:absolute;top:0;bottom:0}.bvr .g{color:#1b7a43}.bvr .w{color:var(--brand,#e2001a)}.bvr i.g{background:#1b7a43}.bvr i.w{background:var(--brand,#e2001a)}[data-theme=dark] .bvr .g,@media (prefers-color-scheme:dark){}.bvh{margin:18px 0 8px;font:700 15px \"Space Grotesk\",system-ui,sans-serif}.bvd{margin:12px 0;font-size:13px;color:var(--muted)}.bvd summary{cursor:pointer;font-weight:600;color:var(--fg)}.bvd p{margin:8px 0}.bvl{display:inline-block;margin-top:4px;padding:8px 14px;border-radius:6px;background:var(--dep);color:#fff!important;font-weight:600;text-decoration:none}.bvcap{font-size:13px;color:var(--muted);margin:0 0 12px}";
+document.head.append(st);
+const dk=()=>matchMedia("(prefers-color-scheme:dark)").matches||document.documentElement.dataset.theme==="dark";
+const sg=v=>v>0?"+":v<0?"\u2212":"\u00b1";
+window.__bvNew=function(d){
+ const {fm,pc,REF}=d;
+ const row=(n,v,r,good,fmt,unit)=>{const df=v-r,p=r?df/r*100:0,ok=good?df>=0:df<=0,c=ok?"g":"w",cl=Math.max(-100,Math.min(100,p));
+  const dtxt=unit==="pkt"?sg(df)+pc(Math.abs(df)).replace(" %","")+" Pkt.":sg(df)+fm(Math.abs(df)).slice(4);
+  return `<div class="bvr"><div class="h"><b>${n}</b><span class="chip ${c}">${dtxt} \u00b7 ${sg(p)}${Math.abs(Math.round(p))} %</span></div><div class="n"><span>Du <b>${fmt(v)}</b></span><span>BFS-\u00d8 <b>${fmt(r)}</b></span></div><div class="sc"><i class="${c}" style="left:${cl>=0?50:50+cl/2}%;width:${Math.abs(cl)/2}%"></i></div></div>`};
+ const I=[["Einkommen (brutto)",d.br,REF.ink,1],["Konsumausgaben",d.kon,REF.kon,0],["Ferien",d.fer,REF.fer,0],["Miete / Hypothekarzins",d.mie,REF.mie,0],["Krankenkasse (Grundversicherung)",d.kk,REF.kk,0],["Sparen",d.m,REF.spa,1]];
+ const Q=[["Konsumausgaben",d.kon,REF.kon,0],["Miete / Hypothekarzins",d.mie,REF.mie,0],["Krankenkasse",d.kk,REF.kk,0],["Ferien",d.fer,REF.fer,0],["Sparen (Sparquote)",d.m,REF.spa,1]];
+ const q=Q.map(([n,v,r,g])=>{const a=d.br?v/d.br*100:0,b=r/REF.ink*100;const df=a-b,p=b?df/b*100:0,ok=g?df>=0:df<=0,c=ok?"g":"w",cl=Math.max(-100,Math.min(100,p));
+  return `<div class="bvr"><div class="h"><b>${n}</b><span class="chip ${c}">${sg(df)}${pc(Math.abs(df)).replace(" %","")} Pkt.</span></div><div class="n"><span>Du <b>${pc(a)}</b></span><span>BFS-\u00d8 <b>${pc(b)}</b></span></div><div class="sc"><i class="${c}" style="left:${cl>=0?50:50+cl/2}%;width:${Math.abs(cl)/2}%"></i></div></div>`}).join("");
+ return `<p class="bvcap">Dein Budget gegen den Durchschnitt der Schweizer Haushalte (Haushaltsbudgeterhebung, Bundesamt f\u00fcr Statistik), alle Betr\u00e4ge pro Monat. Der Balken zeigt die Abweichung; gr\u00fcn ist g\u00fcnstig, rot teurer als der Schnitt.</p>
+ <div class="bvc"><div><div class="k">Haushalt</div><div class="v">${d.mar?"Verheiratet":"Alleinstehend"}</div><div class="k">${d.pers} ${d.pers===1?"Person":"Personen"}${d.kids?`, ${d.kids} ${d.kids===1?"Kind":"Kinder"}`:""}</div></div><div><div class="k">Sparquote</div><div class="v">${pc(d.sq)}</div><div class="k">BFS-Schnitt 15,1 %</div></div><div><div class="k">Mietquote</div><div class="v">${pc(d.mq)}</div><div class="k">BFS-Schnitt 10,4 %</div></div></div>
+ <h3 class="bvh">In Franken pro Monat</h3>${I.map(x=>row(x[0],x[1],x[2],x[3],fm)).join("")}
+ <h3 class="bvh">Anteil am Bruttoeinkommen</h3>${q}
+ <p class="bvcap" style="margin-top:12px"><b>Musterbudgets f\u00fcr deinen Haushalt</b> (${d.fn}, Stand 2025/2026):<br><a class="bvl" href="${d.bb}${d.ff}_mW.pdf" target="_blank" rel="noopener">Budgetberatung Schweiz \u203a</a></p>
+ <details class="bvd"><summary>Hinweise und Quellen</summary><p>${d.hh}</p><p>Wohnkosten: ${pc(d.inc?d.mie/d.inc*100:0)} des Nettoeinkommens. Richtwert der Budgetberatung Schweiz: etwa ein Viertel, inklusive Nebenkosten bis zu einem Drittel.</p><p>${d.est?"Das Bruttoeinkommen ist grob aus dem Nettoeinkommen gesch\u00e4tzt (Netto geteilt durch 0,88), bis auf der Seite Pensionskasse ein Bruttolohn berechnet ist.":"Das Bruttoeinkommen stammt aus der R\u00fcckrechnung auf der Seite Pensionskasse."} Konsumausgaben = Nettoeinkommen minus Sparrate, Steuern, Krankenkasse und Alimente${d.tax==null?" (Steuern fehlen noch: bitte den Wohnort auf der Seite \u00abWohnort und Steuern\u00bb best\u00e4tigen, sonst sind die Konsumausgaben zu hoch)":""}.</p><p>Die Referenzwerte sind Durchschnitte aller privaten Haushalte, keine Richtwerte. Nach Zivilstand oder Einkommensklasse getrennte Frankenwerte liegen nicht vor: Der Einkommensbezug erfolgt \u00fcber die Anteile am Bruttoeinkommen, der Zivilstand \u00fcber die Haushaltsgr\u00f6sse.</p><p>Datenstand: Einkommen, Konsum und Sparen HABE 2024; Miete und Ferien HABE 2023; Krankenkasse 2024 abgeleitet (7,2 % des Bruttoeinkommens). Quelle: <a href="https://statistik.admin.ch/de/asset/37023082" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">BFS, Haushaltseinkommen und -ausgaben \u203a</a> <a href="https://www.bfs.admin.ch/de/newnsb/6f7-asx4KxXe" target="_blank" rel="noopener" style="color:var(--dep);font-weight:600">Medienmitteilung \u203a</a></p></details>`;
+};
+})();
+</script>
+<script>
+/* Zahlenfelder: ein Wert 0 wird beim Anklicken geleert, damit die Eingabe direkt beginnen kann */
+(()=>{
+const isNum=e=>e&&e.tagName==="INPUT"&&(e.type==="number"||/^(numeric|decimal)$/.test(e.inputMode||""));
+document.addEventListener("focusin",e=>{const t=e.target;if(!isNum(t)||t.readOnly||t.disabled)return;if(t.value!==""&&Number(t.value)===0&&!/[1-9]/.test(t.value)){t.dataset.z="1";t.value=""}});
+document.addEventListener("input",e=>{if(e.isTrusted&&e.target&&e.target.dataset)delete e.target.dataset.z},true);
+document.addEventListener("focusout",e=>{const t=e.target;if(isNum(t)&&t.dataset.z&&t.value===""){t.value="0";delete t.dataset.z}});
 })();
 </script>
 <script>
@@ -8867,8 +8963,8 @@ async function taxes(){
  // mit PK der Höchstbetrag (höchstens das Einkommen), ohne PK 20 % des Nettoeinkommens
  const pk=[$("pk1").checked,$("pk2").checked],max3=incomes.map((v,i)=>pk[i]?Math.min(A3,v):Math.min(Math.round(v*.2),A3OHNE)),two=married&&incomes.every(v=>v>0),opt=$("a2").options[2];
  opt.hidden=opt.disabled=!two;if(!two&&$("a2").value==="2")$("a2").value="1";
- if(!window.__a2l){window.__a2l=1;$("a2").addEventListener("change",()=>{window.__a2u=1})}
- if(married&&!window.__a2u&&($("a2").value==="0"||$("a2").value===window.__a2a)){window.__a2a=two?"2":"1";$("a2").value=window.__a2a}
+ if(!window.__a2l){window.__a2l=1;$("a2").addEventListener("change",()=>{window.__a2u=1},true)}
+ {const ck=married+"|"+two;if(window.__a2c!==ck){window.__a2c=ck;if(married&&!window.__a2u&&($("a2").value==="0"||$("a2").value===window.__a2a)){window.__a2a=two?"2":"1";$("a2").value=window.__a2a}}}
  const amount=i=>`${chf(max3[i])}${pk[i]?"":" (20 %)"}`;
  $("a1lbl").textContent=`Sparbetrag enthält die volle 3a-Einzahlung (${amount(0)} pro Jahr)`;
  $("a2lbl").textContent=`Höchstbetrag pro Jahr: Person 1 ${amount(0)}${married?`, Person 2 ${amount(1)}`:""}`;
@@ -10972,10 +11068,9 @@ setInterval(kidHint,1500);
  setTimeout(()=>{load();window.__kidsSync()},100)}}
 /* Schalter und Lasche */
 const sw=$("ahvik");
-{const fx=()=>{try{const c=$("bd");if(c&&c.checked){c.checked=false;c.dispatchEvent(new Event("change",{bubbles:true}));c.dispatchEvent(new Event("input",{bubbles:true}))}}catch(e){}};setInterval(fx,500);setTimeout(fx,200)}
 {let n=0;const iv=setInterval(()=>{try{const m=$("medinfo");if(!m||$("incdet")){if(++n>40||$("incdet"))clearInterval(iv);return}const s=m.nextElementSibling,d=document.createElement("details");d.id="incdet";d.className="cap small";d.style.marginTop="6px";const sm=document.createElement("summary");sm.textContent="Hinweise zum Einkommen";d.append(sm);m.before(d);d.append(m);if(s&&s.classList.contains("cap"))d.append(s);clearInterval(iv)}catch(e){}},250)}
 /* Kinder nur bei Verheiratet, Geschieden oder Person 1 weiblich */
-{const st=document.createElement("style");st.textContent=".kh,#keepinfo,fieldset.field:has(#bd){display:none!important}fieldset.field:has(#zl){display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:flex-start}fieldset.field:has(#zl)>legend{width:100%;margin-bottom:4px}fieldset.field:has(#zl)>label{margin:0!important;width:auto!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center;gap:6px}fieldset.field:has(#zl)>label .cap,fieldset.field:has(#zl)>label .warn,fieldset.field:has(#zl)>label br{display:none!important}fieldset.field:has(#zl)>#heirbox,fieldset.field:has(#zl)>#gschbox{width:100%}";document.head.append(st);
+{const st=document.createElement("style");st.textContent=".kh,#keepinfo{display:none!important}fieldset.field:has(#zl){display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:flex-start}fieldset.field:has(#zl)>legend{width:100%;margin-bottom:4px}fieldset.field:has(#zl)>label{margin:0!important;width:auto!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center;gap:6px}fieldset.field:has(#zl)>label .cap,fieldset.field:has(#zl)>label .warn,fieldset.field:has(#zl)>label br{display:none!important}fieldset.field:has(#zl)>#heirbox,fieldset.field:has(#zl)>#gschbox{width:100%}";document.head.append(st);
  const fire=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));
  const kv=()=>{try{const k=$("kids");if(!k)return;const sx=document.querySelector("[name=sex1]:checked"),show=!!(($("zv")&&$("zv").checked)||($("zg")&&$("zg").checked)||(sx&&sx.value==="w"));
   const f=k.closest(".field");for(const e of [f,$("kidyears"),$("kidhint_a")])if(e)e.classList.toggle("kh",!show);
