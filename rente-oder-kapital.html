@@ -78,7 +78,7 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:9px 18px
 <h3>Restkapital bei gleicher Nettorente, jährlich an die Teuerung angepasst</h3>
 <svg id="ch" role="img" aria-label="Verlauf des Restkapitals nach Alter"></svg>
 <h3 class="t">Gleichstand: nötige Rendite, damit Kapital und Rente gleich viel bringen</h3><p class="s" id="beh"></p><div id="be"></div><p class="s" id="bet"></p>
-<h3 class="t">Lebenslange Einkommen gegen Grundbedarf, pro Jahr</h3><p class="s">Alle Beträge in CHF pro Jahr, AHV und PK-Rente netto nach Steuern. AHV inklusive 13. Rente.</p><div class="key s"><span style="--c:var(--ahv)">AHV</span><span style="--c:var(--pk)">PK-Rente beim gewählten Kapitalanteil</span><span class="l" style="--c:var(--fg)">Grundbedarf</span></div>
+<h3 class="t">Lebenslange Einkommen gegen Grundbedarf, pro Jahr</h3><p class="s" id="covt"></p><div class="key s"><span style="--c:var(--ahv)">AHV</span><span style="--c:var(--pk)">PK-Rente beim gewählten Kapitalanteil</span><span class="l" style="--c:var(--fg)">Grundbedarf</span></div>
 <div id="cov"></div>
 <div class="fazit"><h3>Einordnung</h3><ul id="fz"></ul><button id="cp" style="margin-top:12px">Ergebnis kopieren</button></div>
 </div></div></div></section>
@@ -161,7 +161,7 @@ const F=[
 {k:'y',l:'Planung bis Alter',a:75,b:105,s:1,u:v=>v+' Jahre'},
 {k:'i',l:'Teuerung',a:0,b:4,s:.1,u:v=>pc(v),h:'Erhöht den Kapitalbezug, den Grundbedarf und die AHV jedes Jahr'},
 {k:'b',l:'Grundbedarf pro Jahr',a:20000,b:180000,s:1000,u:v=>'CHF '+fmt(v),h:'Ohne Steuern'},
-{k:'v',l:'AHV pro Jahr, brutto',a:0,b:49920,s:260,u:v=>'CHF '+fmt(v),h:'Monatsrente × 13'},
+{k:'v',l:'AHV pro Jahr, brutto',a:0,b:49920,s:260,u:v=>'CHF '+fmt(v),h:'Monatsrente × 13, vor Steuern'},
 {k:'b2',l:'Grundbedarf pro Jahr nach Todesfall',a:15000,b:150000,s:1000,u:v=>'CHF '+fmt(v),p:1},
 {k:'v2',l:'AHV pro Jahr nach Todesfall, brutto',a:0,b:33280,s:260,u:v=>'CHF '+fmt(v),p:1},
 {k:'pr',l:'Partnerrente der PK',a:0,b:100,s:5,u:v=>v+'%',h:'Anteil der Altersrente, gesetzliches Minimum 60%',p:1},
@@ -207,9 +207,10 @@ const render=()=>{const T=tend(),c=S.c;if(c.y<=c.x)c.y=c.x+5;
  $('beh').textContent='Gleicher Nettobetrag wie die PK-Rente, nominal gleichbleibend, bis zum genannten Todesalter der versicherten Person'+(pj?`. Danach ${pj===1?'1 Jahr':pj+' Jahre'} Partnerrente von ${c.pr}%`:'')+'. Dann ist das Kapital genau aufgebraucht. Rendite pro Jahr nach Kosten und Steuern.';
  $('be').innerHTML=ag.map((a,j)=>`<div class="be${a===c.y?' on':''}" style="background:none"><span>Alter ${a}</span><div><i style="width:${Math.max(0,be[j]/bm*100)}%"></i></div><b>${pc(be[j])}</b></div>`).join('');
  $('bet').textContent=(Math.abs(c.z-e0)<.1?`Ihre Annahme von ${pc(c.z)} entspricht praktisch dem Gleichstand mit ${c.y}: Kapital und Rente bringen rechnerisch gleich viel.`:`Ihre Annahme von ${pc(c.z)} liegt ${c.z>e0?'über':'unter'} dem Gleichstand von ${pc(e0)} mit ${c.y}: Rechnerisch bringt ${c.z>e0?'das Kapital':'die Rente'} mehr.`)+` Ab ${pc(ew)} bleibt das Kapital bei vollem Bezug dauerhaft erhalten. ${pj&&c.pr?`Ohne Partnerrente läge der Gleichstand bei ${pc(e1)}.`:c.p?'Eine Partnerrente ist nicht eingerechnet.':''}`;
- const row=(t,ahv,pk,b)=>{const m=Math.max(ahv+pk,b)*1.08,d=ahv+pk-b;return`<div class="cov"><div class="h"><span>${t}</span><span style="color:${d<0?'var(--short)':'var(--fg)'}">${d<0?'fehlen':'übrig'} ${fmt(Math.abs(d))} / Jahr</span></div><div class="tr"><b style="width:${ahv/m*100}%"></b><b style="width:${pk/m*100}%"></b><i style="left:${b/m*100}%"></i></div><small>Pro Jahr: AHV ${fmt(ahv)} + PK-Rente ${fmt(pk)}, Bedarf ${fmt(b)}</small></div>`};
+ const row=(t,ahv,pk,b,x='')=>{const m=Math.max(ahv+pk,b)*1.08,d=ahv+pk-b;return`<div class="cov"><div class="h"><span>${t}</span><span style="color:${d<0?'var(--short)':'var(--fg)'}">${d<0?'fehlen':'übrig'} ${fmt(Math.abs(d))} / Jahr</span></div><div class="tr"><b style="width:${ahv/m*100}%"></b><b style="width:${pk/m*100}%"></b><i style="left:${b/m*100}%"></i></div><small>Pro Jahr: AHV ${fmt(ahv)} + PK-Rente ${fmt(pk)}, Bedarf ${fmt(b)}</small>${x?`<small style="display:block;margin-top:4px">${x}</small>`:''}</div>`};
  const q=1-c.a/100,A=c.v*tx,A2=c.v2*tx,f=c.pr/100;
- $('cov').innerHTML=row(c.p?'Zu Beginn, beide leben':'Zu Beginn',A,an*q,c.b)+(c.i>0?row('Mit '+c.y+', in heutiger Kaufkraft',A,an*q/kk,c.b):'')+(c.p?row('Todesfall der versicherten Person, zu Beginn',A2,an*q*f,c.b2):'');
+ $('covt').textContent=`Alle Beträge in CHF pro Jahr und nach Steuern, AHV inklusive 13. Rente. Deshalb ist die AHV hier tiefer als beim Regler: ${fmt(c.v)} brutto minus ${c.est}% Steuern = ${fmt(A)}${c.p?`, nach dem Todesfall ${fmt(c.v2)} minus ${c.est}% = ${fmt(A2)}`:''}.`;
+ $('cov').innerHTML=row(c.p?'Zu Beginn, beide leben':'Zu Beginn',A,an*q,c.b)+(c.i>0?row('Mit '+c.y+', in heutiger Kaufkraft',A,an*q/kk,c.b,`Die AHV bleibt gleich, weil sie im Modell mit der Teuerung steigt.${an*q>0?` Die PK-Rente steigt nicht mit: Bei ${pc(c.i)} Teuerung sind ${fmt(an*q)} mit ${c.y} noch ${fmt(an*q/kk)} wert (−${Math.round(100-100/kk)}% Kaufkraft).`:''}`):'')+(c.p?row('Todesfall der versicherten Person, zu Beginn',A2,an*q*f,c.b2):'');
  const mxs=(b,a,r)=>r>0?1-(b-a)/r:(a>=b?1:-1);
  const m1=mxs(c.b,A,an),m2=c.p?mxs(c.b2,A2,an*f):1,ms=Math.min(m1,m2),L=[];
  L.push(ms<0?`Selbst mit 100% Rente decken die lebenslangen Einkommen den Grundbedarf ${m1<0?'nicht':'im Todesfall nicht'}. Die Lücke braucht andere Mittel, etwa 3a, Vermögen oder eine Todesfallabsicherung.`:`Bis zu einem Kapitalanteil von ${Math.floor(Math.min(1,ms)*100)}% ist der Grundbedarf zu Beginn mit lebenslangen Einkommen gedeckt${c.p?', auch im Todesfall':''}.`);
