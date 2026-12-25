@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entscheidungshilfe Regler Rente und Kapital</title>
+<meta name="claude:search" content="Interaktive Entscheidungshilfe zur Pensionskasse in der Schweiz: Rente, Kapital oder Mischform. Neun Aussagen werden mit Reglern bewertet, ein Balken zeigt die Tendenz. Ein zweiter Teil rechnet mit Reglern Break-even-Rendite, Kapitalverzehr und Deckung des Grundbedarfs. Drei Seiten mit Reitern, rote Linie unter dem Titel, helles und dunkles Design. Auch: Pensionierungsrechner, Kapitalbezug-Rechner.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600&display=swap');
+/* Palette aus dem Spar- und Pensionskassenrechner, hell und dunkel */
+:root{color-scheme:light dark;--brand:light-dark(#e2001a,#ff4a5c);--bg:light-dark(#fff,#16191c);--panel:light-dark(#fff,#20252a);--fg:light-dark(#1c1c1c,#eef1f3);--muted:light-dark(#6a6a6a,#9aa4ad);--line:light-dark(#e7e7e7,#343b42);--trk:light-dark(#d4d4d4,#4a535c);--soft:light-dark(#f5f7f9,#20252a);--pk:light-dark(#2a6fb0,#5ba3e0);--rest:light-dark(#b8650a,#eba23f);--ahv:light-dark(#9aa3ad,#66737f);--short:light-dark(#c0392b,#f07a6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.in{max-width:1040px;margin:auto;padding-inline:16px}
+h1,h2,h3,.big{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.2;margin:0}
+h1{font-size:24px;letter-spacing:-.01em}h2{font-size:30px;line-height:1.15;margin-top:28px}h3{font-size:18px}
+p{margin:8px 0 0;max-width:68ch}small,.s{font-size:14px;color:var(--muted)}a{color:inherit}
+input[type=range]{-webkit-appearance:none;appearance:none;width:70%;max-width:340px;height:44px;margin:0 auto;background:none;cursor:pointer;display:block}/* eingemittet, mit Abstand zum Rand */
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--trk)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--trk)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;border:0;background:var(--brand)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid var(--trk);background:var(--panel);color:var(--fg);cursor:pointer}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:4px solid var(--brand)}.head button{font-size:14px;padding:6px 14px;flex:none}
+.tabs{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}.tabs div{display:flex;gap:2px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font-size:15px;padding:12px 14px}.tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--brand)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="in"><div class="head"><h1>Entscheidungshilfe Regler Rente und Kapital</h1><button id="th" aria-label="Darstellung wechseln">Design: Auto</button></div></header>
+<nav class="tabs" aria-label="Seiten"><div class="in" style="display:flex"><button data-t="tendenz">Tendenz</button><button data-t="rechner">Rechner</button><button data-t="grundlagen">Grundlagen</button></div></nav>
+<style>
+.top{padding-bottom:40px}
+.gauge{position:sticky;top:50px;z-index:2;background:var(--bg);padding:14px 0;border-bottom:1px solid var(--line)}
+.ends{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}.ends span:first-child{color:var(--pk)}.ends span:last-child{color:var(--rest)}
+.ends .big{font-size:clamp(20px,5vw,30px);text-align:center;color:var(--fg)!important}
+.bar{position:relative;height:18px;border-radius:9px;margin-top:10px;background:var(--trk)}
+.bar i{position:absolute;top:-6px;width:8px;height:30px;margin-left:-4px;border-radius:4px;background:var(--fg);box-shadow:0 0 0 3px var(--bg);left:50%;transition:left .25s}
+#qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}
+.q{border-bottom:1px solid var(--line);padding:16px 0 12px;display:flex;flex-direction:column}.q label{font-weight:600;flex:1}
+.q div{width:calc(70% + 20px);max-width:360px;margin:0 auto;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.q output{color:var(--fg);font-weight:600}
+.act{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+</style>
+<section class="top" id="p-tendenz"><div class="in">
+<h2>Tendenz</h2>
+<p>Bewerten Sie neun Aussagen. Der Balken zeigt eine erste Tendenz, der Reiter «Rechner» prüft sie mit Zahlen.</p>
+<div class="gauge"><div class="ends"><span>Rente</span><span class="big" id="ten" aria-live="polite">Noch offen</span><span>Kapital</span></div>
+<div class="bar" role="img" aria-label="Tendenz zwischen Rente und Kapital"><i id="mk"></i></div></div>
+<p class="s" id="why" style="max-width:none">Alle Regler stehen auf neutral.</p>
+<div id="qs"></div>
+<div class="act"><button id="rq">Aussagen zurücksetzen</button></div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px 48px;margin:14px 0 40px}
+.f{border-bottom:1px solid var(--line);padding:14px 0 10px}.f .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.f label{font-weight:600}.f output{font-weight:600;font-size:18px;white-space:nowrap}.f small{display:block;margin-top:-4px}
+.seg{display:flex;gap:8px;margin:4px 0}.seg button[aria-pressed=true]{background:light-dark(#e2001a,#c9152b);color:#fff;border-color:transparent}
+.res{align-self:start}.kp{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin:0 0 22px}.kp .big{font-size:clamp(26px,5vw,38px);color:var(--rest);display:block}.kp .ren{color:var(--pk)}
+#ch{width:100%;height:270px;display:block}#ch text{fill:var(--muted);font:13px Inter,system-ui,sans-serif}
+.res h3.t{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}.key .l::before{height:3px;width:14px;vertical-align:middle}
+.be{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4em;gap:10px;align-items:center;margin-top:8px;font-size:15px}.be div{background:var(--soft);height:18px;border-radius:4px}.be i{display:block;height:100%;background:var(--rest);border-radius:4px;opacity:.55}.be b{text-align:right}.be.on{font-weight:700}.be.on i{opacity:1}.cov{margin-top:16px}.cov .h{display:flex;justify-content:space-between;gap:10px;font-weight:600}.cov .h span:last-child{white-space:nowrap;flex:none}
+.tr{position:relative;height:28px;background:var(--soft);border-radius:4px;display:flex;margin:6px 0 2px}.tr b{height:100%;display:block}.tr b:first-child{background:var(--ahv);border-radius:4px 0 0 4px}.tr b:nth-child(2){background:var(--pk)}
+.tr i{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--fg)}
+.fazit{border:1px solid var(--line);background:var(--panel);padding:16px 18px;border-radius:14px;margin-top:24px;box-shadow:0 2px 10px rgba(0,0,0,.06)}.fazit ul{margin:8px 0 0;padding-left:20px}.fazit li{margin:6px 0}
+</style>
+<section id="p-rechner" hidden><div class="in">
+<h2>Rechner</h2><p class="s">Startwerte sind ein Beispiel. Bitte mit den Angaben aus Vorsorgeausweis und Steuerrechnung ersetzen.</p>
+<div class="calc"><div>
+<div class="seg" role="group" aria-label="Haushalt"><button id="paar">Verheiratet</button><button id="solo">Alleinstehend</button></div>
+<div id="fs"></div>
+<div class="act"><button id="rz">Beispielwerte laden</button></div></div>
+<div class="res">
+<div class="kp"><div><span class="big ren" id="o1"></span><span class="s">PK-Rente netto pro Jahr bei 100% Rente</span></div>
+<div><span class="big" id="o2"></span><span class="s">Kapital netto bei 100% Kapitalbezug</span></div>
+<div><span class="big" id="o3"></span><span class="s" id="o3t"></span></div>
+<div><span class="big" id="o4"></span><span class="s" id="o4t"></span></div></div>
+<h3>Restkapital bei gleicher Nettorente, jährlich an die Teuerung angepasst</h3>
+<svg id="ch" role="img" aria-label="Verlauf des Restkapitals nach Alter"></svg>
+<h3 class="t">Gleichstand: nötige Rendite, damit Kapital und Rente gleich viel bringen</h3><p class="s" id="beh"></p><div id="be"></div><p class="s" id="bet"></p>
+<h3 class="t">Lebenslange Einkommen gegen Grundbedarf, pro Jahr</h3><p class="s">Alle Beträge in CHF pro Jahr, AHV und PK-Rente netto nach Steuern. AHV inklusive 13. Rente.</p><div class="key s"><span style="--c:var(--ahv)">AHV</span><span style="--c:var(--pk)">PK-Rente beim gewählten Kapitalanteil</span><span class="l" style="--c:var(--fg)">Grundbedarf</span></div>
+<div id="cov"></div>
+<div class="fazit"><h3>Einordnung</h3><ul id="fz"></ul><button id="cp" style="margin-top:12px">Ergebnis kopieren</button></div>
+</div></div></div></section>
+
+<style>.law{padding-bottom:40px}.law ul{columns:2 340px;column-gap:48px;padding-left:20px;margin:16px 0 0}.law li{break-inside:avoid;margin-bottom:12px}</style>
+<section class="law" id="p-grundlagen" hidden><div class="in"><h2>Vor dem Entscheid klären</h2>
+<ul><li><b>Sperrfrist:</b> Leistungen aus Einkäufen dürfen drei Jahre lang nicht als Kapital bezogen werden (Art. 79b Abs. 3 BVG).</li>
+<li><b>Zustimmung:</b> Verheiratete brauchen die schriftliche Zustimmung des Ehegatten (Art. 37a BVG).</li>
+<li><b>Anmeldefrist:</b> Das Reglement kann eine Frist für den Kapitalbezug vorsehen (Art. 37 Abs. 4 BVG).</li>
+<li><b>Höhe des Bezugs:</b> Gesetzlich steht ein Viertel des Altersguthabens als Kapital offen, viele Reglemente erlauben mehr (Art. 37 Abs. 2 und 4 BVG).</li>
+<li><b>Umwandlungssatz:</b> 6,8% gilt als Minimum für das Obligatorium mit 65 (Art. 14 BVG). Massgebend ist der Satz auf dem Vorsorgeausweis.</li>
+<li><b>Hinterlassene:</b> Höhe der Partnerrente, Kürzung bei grossem Altersunterschied und Leistungen im Konkubinat stehen im Reglement.</li></ul>
+<h3 style="margin-top:20px">So wird gerechnet</h3>
+<p class="s" style="max-width:85ch">Tendenz: Jede Aussage hat ein Gewicht von 1 bis 3, eigene Setzung ohne wissenschaftliche Eichung. Rechnung: Monatlicher Bezug zu Monatsbeginn, konstante Rendite. Der Bezug entspricht im ersten Jahr der Nettorente der PK und steigt danach jährlich mit der Teuerung. Die PK-Rente bleibt nominal gleich. Grundbedarf und AHV steigen vereinfacht jährlich mit der Teuerung; tatsächlich wird die AHV in der Regel alle zwei Jahre nach dem Mischindex angepasst. Ein einziger Steuersatz gilt für AHV und PK-Rente. Nicht enthalten sind Renditeschwankungen, 3a-Guthaben und Bezugsstaffelung. AHV-Beispielwerte: Maximalrenten 2027, inklusive 13. Altersrente (Einzelperson 2’560 × 13, Ehepaar 3’840 × 13).</p>
+<p class="s">Quellen: <a href="https://www.fedlex.admin.ch/eli/cc/1983/797_797_797/de">BVG, Fedlex</a> · <a href="https://www.ahv-iv.ch/p/1.2027.d">AHV/IV-Merkblatt 1.2027</a>. Orientierungshilfe, keine Anlage-, Steuer- oder Rechtsberatung.</p>
+</div></section>
+
+<style id="design">
+/* Design wie der Spar- und Pensionskassenrechner. Reine Gestaltungsschicht: zum Entfernen diesen Block löschen. */
+:root:root{--brand:#e2001a;--bg:light-dark(#fff,#16191c);--panel:light-dark(#fff,#20252a);--fg:light-dark(#17212b,#eef1f3);--muted:light-dark(#5d6b79,#9aa4ad);--line:light-dark(#dce2e8,#343b42);--trk:light-dark(#cfcfcf,#343b42);--soft:light-dark(#f5f7f9,#16191c);--dep:light-dark(#2a6fb0,#4d97da);--pk:light-dark(#2a6fb0,#4d97da);--rest:light-dark(#e08a1e,#eba23f);--ahv:light-dark(#9aa3ad,#66737f);--short:light-dark(#c0392b,#e5675a)}
+section>.in{background:var(--panel)}
+.head{padding:22px 0 14px}
+/* Reiter: aktiver Reiter gross und zentriert, blaue Linie */
+.tabs,.tabs .in{background:var(--panel)}.tabs{border-bottom:0;background:var(--bg)}
+.tabs .in{justify-content:center;align-items:stretch;gap:2px;position:relative}
+.tabs .in::after{content:"";position:absolute;left:16px;right:16px;bottom:0;border-bottom:1px solid var(--line)}
+.tabs button{font-size:14px;padding:10px 12px;min-height:52px;color:var(--muted)}
+.tabs button[aria-current=page]{font-size:20px;font-weight:700;border-bottom-color:var(--dep);position:relative;z-index:1}
+h2{font-size:20px;line-height:1.3;margin:0;padding:20px 0 4px}
+.gauge{background:var(--panel);top:52px}
+.ends span:last-child{color:light-dark(#a8620c,#eba23f)}.ends .big{font-size:clamp(20px,4vw,26px)}
+.bar{height:12px;border-radius:6px;background:var(--trk)}.bar i{height:26px;top:-7px;box-shadow:0 0 0 3px var(--panel)}
+/* Felder und Regler: eingemittet, mit Abstand zum Rand */
+.q,.f{padding:18px 4px 14px}
+input[type=range]{-webkit-appearance:auto;appearance:auto;accent-color:var(--brand);width:60%;max-width:240px;height:36px;margin:6px auto 0}
+input[type=range]::-webkit-slider-runnable-track{all:revert}
+input[type=range]::-webkit-slider-thumb{all:revert}
+input[type=range]::-moz-range-track{all:revert}
+input[type=range]::-moz-range-thumb{all:revert}
+.q div{width:calc(60% + 24px);max-width:264px}
+.f output{color:var(--fg);flex:none}.f small{margin-top:2px;font-size:13px}
+/* Knöpfe */
+button{font-size:14px;border-radius:6px;border-color:var(--line);padding:10px 16px}
+.tabs button{border-radius:0}
+.head button{padding:8px 12px}
+.seg button[aria-pressed=true],#cp{background:var(--dep);border-color:var(--dep);color:#fff}
+:focus-visible{outline-color:var(--dep)}
+/* Ergebnis */
+.kp .big,.kp .ren{color:var(--fg);font-size:clamp(26px,5vw,34px)}
+.kp .s{display:block}
+.res h3{font-size:18px;line-height:1.3}
+.tr,.be div,.tr b:first-child,.be i{border-radius:2px}.tr b:first-child{border-radius:2px 0 0 2px}
+.fazit{border:0;border-left:3px solid var(--dep);border-radius:0;box-shadow:none;background:none;padding:4px 0 4px 14px}
+section a{color:var(--dep);font-weight:600}
+</style>
+<script>{
+// Eingebettete Fassung speichert nichts im Browser
+const localStorage={getItem(){return null},setItem(){}};
+const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('de-CH'),pc=(n,d=1)=>n.toFixed(d).replace('.',',')+'%';
+// t: Aussage, w: Gewicht (+ = Kapital, - = Rente), n: Anteil des Gewichts bei Ablehnung, r: Kurzgrund
+const Q=[
+{t:'Ich will jederzeit frei über grössere Beträge verfügen.',w:2,n:1,r:'Flexibilität'},
+{t:'Meine Fixkosten kann ich nur mit einem festen monatlichen Einkommen decken.',w:-3,n:1,r:'Fixkosten'},
+{t:'Ich habe Anlageerfahrung und halte auch grössere Kursverluste aus.',w:2,n:1,r:'Anlagerisiko'},
+{t:'Was übrig bleibt, soll an meine Erben gehen.',w:2,n:1,r:'Vererbung'},
+{t:'Ich bin gesund und in meiner Familie werden viele sehr alt.',w:-2,n:1,r:'Lebenserwartung'},
+{t:'Ich möchte Kinder oder Angehörige schon zu Lebzeiten finanziell unterstützen.',w:1,n:.5,r:'Unterstützung der Familie'},
+{t:'Mein Partner oder meine Partnerin ist deutlich jünger und auf eine Absicherung angewiesen.',w:-1,n:0,r:'Absicherung Partner'},
+{t:'Kurz nach der Pensionierung steht eine grosse Ausgabe an, etwa Hypothek oder Umbau.',w:1,n:0,r:'Grosse Ausgabe'},
+{t:'Eine tiefere laufende Einkommenssteuer ist mir wichtig.',w:1,n:0,r:'Steuern'}];
+const W=['trifft nicht zu','eher nicht','neutral','eher ja','trifft zu'];
+const F=[
+{k:'G',l:'Altersguthaben',a:50000,b:2000000,s:10000,u:v=>'CHF '+fmt(v)},
+{k:'u',l:'Umwandlungssatz',a:3.5,b:7,s:.05,u:v=>pc(v,2),h:'Satz auf dem ganzen Guthaben gemäss Vorsorgeausweis'},
+{k:'a',l:'Kapitalanteil',a:0,b:100,s:5,u:v=>v+'%',h:'Wirkt auf die Deckung des Grundbedarfs'},
+{k:'kst',l:'Kapitalleistungssteuer',a:2,b:25,s:.5,u:v=>pc(v),h:'Abhängig von Kanton, Gemeinde und Betrag'},
+{k:'est',l:'Steuersatz auf Renten',a:0,b:40,s:1,u:v=>v+'%'},
+{k:'z',l:'Rendite auf dem Kapital',a:-1,b:6,s:.1,u:v=>pc(v),h:'Pro Jahr, nach Kosten und Steuern'},
+{k:'x',l:'Alter bei Bezug',a:58,b:70,s:1,u:v=>v+' Jahre'},
+{k:'y',l:'Planung bis Alter',a:75,b:105,s:1,u:v=>v+' Jahre'},
+{k:'i',l:'Teuerung',a:0,b:4,s:.1,u:v=>pc(v),h:'Erhöht den Kapitalbezug, den Grundbedarf und die AHV jedes Jahr'},
+{k:'b',l:'Grundbedarf pro Jahr',a:20000,b:180000,s:1000,u:v=>'CHF '+fmt(v),h:'Ohne Steuern'},
+{k:'v',l:'AHV pro Jahr, brutto',a:0,b:49920,s:260,u:v=>'CHF '+fmt(v),h:'Monatsrente × 13'},
+{k:'b2',l:'Grundbedarf pro Jahr nach Todesfall',a:15000,b:150000,s:1000,u:v=>'CHF '+fmt(v),p:1},
+{k:'v2',l:'AHV pro Jahr nach Todesfall, brutto',a:0,b:33280,s:260,u:v=>'CHF '+fmt(v),p:1},
+{k:'pr',l:'Partnerrente der PK',a:0,b:100,s:5,u:v=>v+'%',h:'Anteil der Altersrente, gesetzliches Minimum 60%',p:1},
+{k:'pj',l:'Partner lebt länger um',a:0,b:25,s:1,u:v=>v+(v===1?' Jahr':' Jahre'),h:'Nach dem Tod der versicherten Person, für den Gleichstand',p:1}];
+const EX={p:1,G:600000,u:5.2,a:25,kst:8,est:18,z:2,x:65,y:90,i:1,b:60000,v:49920,b2:45000,v2:33280,pr:60,pj:5};
+let S={q:Q.map(()=>0),c:{...EX}};
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><label for="q${i}">${q.t}</label><input type="range" id="q${i}" min="-2" max="2" step="1" value="0"><div><span>nein</span><output id="w${i}">neutral</output><span>ja</span></div></div>`).join('');
+$('fs').innerHTML=F.map(f=>`<div class="f" id="r_${f.k}"><div class="h"><label for="f_${f.k}">${f.l}</label><output id="v_${f.k}"></output></div><input type="range" id="f_${f.k}" min="${f.a}" max="${f.b}" step="${f.s}">${f.h?`<small>${f.h}</small>`:''}</div>`).join('');
+// Monatsmodell
+// an: Jahresbezug als Zahl (steigt jährlich um i %) oder als Funktion des Jahres (0, 1, 2 ...)
+const wd=(an,i)=>typeof an==='function'?an:y=>an*(1+i/100)**y;
+const lasts=(K,an,z,i)=>{const f=wd(an,i),m=(1+z/100)**(1/12);let n=0;while(n<900){K-=Math.max(0,f(Math.floor(n/12)))/12;if(K<0)return n;K*=m;n++}return Infinity};
+const path=(K,an,z,yrs,i)=>{const f=wd(an,i),m=(1+z/100)**(1/12),o=[K];for(let n=1;n<=yrs*12;n++){K=Math.max(0,K-f(Math.floor((n-1)/12))/12)*m;if(n%12==0)o.push(K)}return o};
+const need=(K,an,yrs,i)=>{let l=-20,h=30;for(let j=0;j<60;j++){const c=(l+h)/2;lasts(K,an,c,i)>=yrs*12?h=c:l=c}return h};
+let note='';
+const tend=()=>{let k=0,r=0,mk=0,mr=0;const g=[];
+ Q.forEach((q,i)=>{const s=S.q[i]/2,e=(s<0?s*q.n:s)*q.w;e>0?k+=e:r-=e;mk+=q.w>0?q.w:-q.w*q.n;mr+=q.w<0?-q.w:q.w*q.n;if(e)g.push([e,q.r]);
+  $('q'+i).value=S.q[i];$('q'+i).setAttribute('aria-valuetext',W[S.q[i]+2]);$('w'+i).textContent=W[S.q[i]+2]});
+ const d=k-r,t=d>0?d/mk:d/mr,a=Math.abs(t),side=t>0?'Kapital':'Rente';
+ const T=!g.length?'Noch offen':a<.15?'Mischform prüfen':a<.45?'Eher '+side:'Klar '+side;
+ $('ten').textContent=T;$('mk').style.left=(50+t*48)+'%';
+ const pick=f=>g.filter(f).sort((x,y)=>Math.abs(y[0])-Math.abs(x[0])).slice(0,3).map(x=>x[1]).join(', ');
+ const R=pick(x=>x[0]<0),C=pick(x=>x[0]>0);
+ $('why').textContent=g.length?[R&&'Für Rente: '+R,C&&'Für Kapital: '+C].filter(Boolean).join(' · '):'Alle Regler stehen auf neutral.';return T};
+const draw=()=>{const c=S.c,svg=$('ch'),w=svg.clientWidth||340,h=270,K=c.G*(1-c.kst/100),an=c.G*c.u/100*(1-c.est/100),end=Math.max(c.y+3,95),yr=end-c.x,p=path(K,an,c.z,yr,c.i),mx=Math.max(...p)*1.12,
+ X=a=>46+(a-c.x)/yr*(w-62),Y=v=>h-30-v/mx*(h-62),pt=p.map((v,i)=>X(c.x+i)+','+Y(v)).join(' ');let s='';
+ const st=[1e5,2e5,5e5,1e6,2e6].find(q=>mx/q<=5)||5e6;
+ for(let v=0;v<mx;v+=st)s+=`<line x1="46" x2="${w-16}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="40" y="${Y(v)+4}" text-anchor="end">${v>=1e6?(v/1e6).toString().replace('.',',')+'M':v/1e3+(v?'k':'')}</text>`;
+ for(let a=Math.ceil(c.x/5)*5;a<=end;a+=5)s+=`<text x="${X(a)}" y="${h-8}" text-anchor="middle">${a}</text>`;
+ s+=`<polygon points="${X(c.x)},${Y(0)} ${pt} ${X(end)},${Y(0)}" fill="var(--rest)" opacity=".2"/><polyline points="${pt}" fill="none" stroke="var(--rest)" stroke-width="3"/>
+ <line x1="${X(c.y)}" x2="${X(c.y)}" y1="22" y2="${Y(0)}" stroke="var(--fg)" stroke-dasharray="4 4"/><text x="${X(c.y)-6}" y="18" text-anchor="${X(c.y)>w*.5?'end':'start'}" style="fill:var(--fg)">Planung bis ${c.y}</text>`;
+ svg.innerHTML=s};
+const render=()=>{const T=tend(),c=S.c;if(c.y<=c.x)c.y=c.x+5;
+ $('paar').setAttribute('aria-pressed',!!c.p);$('solo').setAttribute('aria-pressed',!c.p);
+ F.forEach(f=>{$('f_'+f.k).value=c[f.k];$('v_'+f.k).textContent=f.u(c[f.k]);$('f_'+f.k).setAttribute('aria-valuetext',f.u(c[f.k]));$('r_'+f.k).hidden=!!f.p&&!c.p});
+ const tx=1-c.est/100,an=c.G*c.u/100*tx,K=c.G*(1-c.kst/100),yrs=c.y-c.x,n=lasts(K,an,c.z,c.i),age=c.x+n/12,ne=need(K,an,yrs,c.i),n0=lasts(K,an,c.z,0),kk=(1+c.i/100)**yrs;
+ $('o1').textContent=fmt(an);$('o2').textContent=fmt(K);
+ $('o3').textContent=n===Infinity?'unbegrenzt':'Alter '+Math.floor(age);$('o3t').textContent=n===Infinity?'reicht das Kapital bei dieser Rendite':'bis dahin reicht das Kapital bei '+pc(c.z)+' Rendite und '+pc(c.i)+' Teuerung';
+ $('o4').textContent=pc(ne);$('o4t').textContent='Rendite pro Jahr nötig, damit es mit Teuerung bis '+c.y+' reicht';
+ draw();
+ const ag=[...new Set([80,85,90,95,100,c.y])].filter(a=>a>c.x+4).sort((a,b)=>a-b),pj=c.p?c.pj:0,gl=a=>need(K,t=>t<a-c.x?an:an*c.pr/100,a-c.x+pj,0),be=ag.map(gl),e0=gl(c.y),e1=need(K,an,yrs,0),bm=Math.max(...be,c.z,.1);
+ const ew=(l=>{let a=-5,b=40;for(let j=0;j<60;j++){const r=(a+b)/2,m=(1+r/100)**(1/12);(K-an/12)*m>=K?b=r:a=r}return b})();
+ $('beh').textContent='Gleicher Nettobetrag wie die PK-Rente, nominal gleichbleibend, bis zum genannten Todesalter der versicherten Person'+(pj?`. Danach ${pj===1?'1 Jahr':pj+' Jahre'} Partnerrente von ${c.pr}%`:'')+'. Dann ist das Kapital genau aufgebraucht. Rendite pro Jahr nach Kosten und Steuern.';
+ $('be').innerHTML=ag.map((a,j)=>`<div class="be${a===c.y?' on':''}" style="background:none"><span>Alter ${a}</span><div><i style="width:${Math.max(0,be[j]/bm*100)}%"></i></div><b>${pc(be[j])}</b></div>`).join('');
+ $('bet').textContent=(Math.abs(c.z-e0)<.1?`Ihre Annahme von ${pc(c.z)} entspricht praktisch dem Gleichstand mit ${c.y}: Kapital und Rente bringen rechnerisch gleich viel.`:`Ihre Annahme von ${pc(c.z)} liegt ${c.z>e0?'über':'unter'} dem Gleichstand von ${pc(e0)} mit ${c.y}: Rechnerisch bringt ${c.z>e0?'das Kapital':'die Rente'} mehr.`)+` Ab ${pc(ew)} bleibt das Kapital bei vollem Bezug dauerhaft erhalten. ${pj&&c.pr?`Ohne Partnerrente läge der Gleichstand bei ${pc(e1)}.`:c.p?'Eine Partnerrente ist nicht eingerechnet.':''}`;
+ const row=(t,ahv,pk,b)=>{const m=Math.max(ahv+pk,b)*1.08,d=ahv+pk-b;return`<div class="cov"><div class="h"><span>${t}</span><span style="color:${d<0?'var(--short)':'var(--fg)'}">${d<0?'fehlen':'übrig'} ${fmt(Math.abs(d))} / Jahr</span></div><div class="tr"><b style="width:${ahv/m*100}%"></b><b style="width:${pk/m*100}%"></b><i style="left:${b/m*100}%"></i></div><small>Pro Jahr: AHV ${fmt(ahv)} + PK-Rente ${fmt(pk)}, Bedarf ${fmt(b)}</small></div>`};
+ const q=1-c.a/100,A=c.v*tx,A2=c.v2*tx,f=c.pr/100;
+ $('cov').innerHTML=row(c.p?'Zu Beginn, beide leben':'Zu Beginn',A,an*q,c.b)+(c.i>0?row('Mit '+c.y+', in heutiger Kaufkraft',A,an*q/kk,c.b):'')+(c.p?row('Todesfall der versicherten Person, zu Beginn',A2,an*q*f,c.b2):'');
+ const mxs=(b,a,r)=>r>0?1-(b-a)/r:(a>=b?1:-1);
+ const m1=mxs(c.b,A,an),m2=c.p?mxs(c.b2,A2,an*f):1,ms=Math.min(m1,m2),L=[];
+ L.push(ms<0?`Selbst mit 100% Rente decken die lebenslangen Einkommen den Grundbedarf ${m1<0?'nicht':'im Todesfall nicht'}. Die Lücke braucht andere Mittel, etwa 3a, Vermögen oder eine Todesfallabsicherung.`:`Bis zu einem Kapitalanteil von ${Math.floor(Math.min(1,ms)*100)}% ist der Grundbedarf zu Beginn mit lebenslangen Einkommen gedeckt${c.p?', auch im Todesfall':''}.`);
+ const gy=y=>(c.b-A)*(1+c.i/100)**y-an*q;
+ if(gy(yrs)>0&&c.a>0){const g=lasts(K*c.a/100,gy,c.z);L.push(`Beim gewählten Kapitalanteil ${gy(0)>0?`fehlen zu Beginn CHF ${fmt(gy(0))} pro Jahr`:'ist der Grundbedarf zu Beginn gedeckt'}, mit ${c.y} fehlen CHF ${fmt(gy(yrs))} pro Jahr (nominal, in Franken von dann). Das bezogene Kapital schliesst diese Lücke ${g===Infinity?'dauerhaft':'bis Alter '+Math.floor(c.x+g/12)}.`)}
+ const al=m=>m===Infinity?'unbegrenzt':'bis Alter '+Math.floor(c.x+m/12);
+ L.push(ne<=c.z?`Mit einem Bezug, der mit der Teuerung steigt, reicht das Kapital ${al(n)} und damit über das Planungsalter ${c.y} hinaus.`:`Mit einem Bezug, der mit der Teuerung steigt, reicht das Kapital ${al(n)}. Bis ${c.y} fehlen ${(ne-c.z).toFixed(1).replace('.',',')} Prozentpunkte Rendite.`);
+ if(c.i>0)L.push(`Zum Vergleich: Bleibt der Bezug wie die PK-Rente nominal gleich, reicht das Kapital ${al(n0)}. Die PK-Rente läuft lebenslang, ihre Kaufkraft sinkt aber.`);
+ L.push(`Bei ${pc(c.i)} Teuerung hat eine gleichbleibende PK-Rente mit ${c.y} noch ${Math.round(100/(1+c.i/100)**yrs)}% ihrer Kaufkraft.`);
+ $('fz').innerHTML=L.map(l=>`<li>${l}</li>`).join('');
+ note=`Entscheidungshilfe Regler Rente und Kapital\nTendenz: ${T}. ${$('why').textContent}\n\nAnnahmen (${c.p?'verheiratet':'alleinstehend'})\n`+F.filter(f=>c.p||!f.p).map(f=>`- ${f.l}: ${f.u(c[f.k])}`).join('\n')+`\n\nErgebnis\n- PK-Rente netto (100%): CHF ${fmt(an)} pro Jahr\n- Kapital netto (100%): CHF ${fmt(K)}\n- Kapital reicht: ${$('o3').textContent}\n- Nötige Rendite bis ${c.y}, Bezug steigt mit Teuerung: ${pc(ne)}\n- Gleichstand mit der nominalen PK-Rente bis ${c.y}${pj?' plus '+pj+' J. Partnerrente':''}: ${pc(e0)}\n`+L.map(l=>'- '+l).join('\n');
+ try{localStorage.setItem('rk1',JSON.stringify(S))}catch(e){}};
+const go=()=>{render();window.claude?.hot?.snapshot?.(()=>S)};
+Q.forEach((q,i)=>$('q'+i).addEventListener('input',e=>{S.q[i]=+e.target.value;go()}));
+F.forEach(f=>$('f_'+f.k).addEventListener('input',e=>{S.c[f.k]=+e.target.value;go()}));
+$('rq').onclick=()=>{S.q=Q.map(()=>0);go()};$('rz').onclick=()=>{S.c={...EX};go()};
+$('paar').onclick=()=>{if(!S.c.p){S.c.p=1;S.c.v=49920;S.c.b=60000}go()};$('solo').onclick=()=>{if(S.c.p){S.c.p=0;S.c.v=33280;S.c.b=45000}go()};
+$('cp').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(note);b.textContent='Kopiert'}catch(x){b.textContent='Kopieren nicht möglich'}setTimeout(()=>b.textContent='Ergebnis kopieren',2000)};
+const load=d=>{let o=d;if(!o?.c)try{o=JSON.parse(localStorage.getItem('rk1'))}catch(e){}if(o?.c&&o.q?.length===Q.length)S={q:o.q,c:{...EX,...o.c}};go()};
+// Seiten und Design
+const show=()=>{const h=location.hash.slice(1),t=['tendenz','rechner','grundlagen'].includes(h)?h:'tendenz';document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-current',on?'page':'false');$('p-'+b.dataset.t).hidden=!on});if(t==='rechner')draw()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t;show();scrollTo(0,0)});addEventListener('hashchange',show);
+const D=document.documentElement,host=D.getAttribute('data-theme'),TN={auto:'Auto',light:'Hell',dark:'Dunkel'};let th='auto';try{th=localStorage.getItem('rk-design')||'auto'}catch(e){}
+const theme=()=>{const v=th==='auto'?host:th;v?D.setAttribute('data-theme',v):D.removeAttribute('data-theme');$('th').textContent='Design: '+TN[th]};
+$('th').onclick=()=>{th={auto:'light',light:'dark',dark:'auto'}[th];try{localStorage.setItem('rk-design',th)}catch(e){}theme()};if(th!=='auto')theme();
+// Eingebettet im Spar- und Pensionskassenrechner: Design kommt vom äusseren Rechner
+addEventListener('message',e=>{if(e.source===parent&&e.data&&(e.data.rkTheme==='light'||e.data.rkTheme==='dark')){th=e.data.rkTheme;theme();$('th').hidden=true}});
+render();show();const H=window.claude?.hot;H?.ready?H.ready(load):load(H?.data);
+const ro=new ResizeObserver(draw);ro.observe($('ch'));
+}</script></body></html>
