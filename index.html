@@ -9921,7 +9921,7 @@ setTimeout(()=>{try{
    if(!det){const cur=rows.map(r=>[+r[0].value||0,+r[1].value||0]);if(cur.some((c,i)=>c[0]!==BV[i]||c[1]!==BV[i])){try{localStorage.setItem(KS+s,JSON.stringify(cur))}catch(e){}}set(BV.map(v=>[v,v]))}
    else if(Array.isArray(prev)&&prev.length===4){set(prev);try{localStorage.removeItem(KS+s)}catch(e){}}}
   pk.checked=true;$('e').dispatchEvent(new Event('input',{bubbles:true}))};
- $('pkdet').addEventListener('change',apply);
+ $('pkdet').addEventListener('change',()=>{apply();try{localStorage.setItem('spar-pkdet-v1',$('pkdet').checked?'1':'0')}catch(e){}});
  const prev=window.pkCalc;
  if(typeof prev==='function')window.pkCalc=function(){
   const r=prev.apply(this,arguments);
@@ -9937,6 +9937,7 @@ setTimeout(()=>{try{
    if($('pk65'+s))$('pk65'+s).textContent=chf(A);if($('pk65d'+s))$('pk65d'+s).textContent='Eingabe (Kurzerfassung)';if($('pkusetxt'+s))$('pkusetxt'+s).textContent=t;
   }}catch(e){console.error(e)}
   return r};
+ try{if(localStorage.getItem('spar-pkdet-v1')==='1')$('pkdet').checked=true}catch(e){}
  apply();
 }catch(e){console.error(e)}},1000);
 /* PK Kurzerfassung: BVG-Obligatorium Hochrechnung mit aufklappbarer Berechnung */
