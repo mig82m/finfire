@@ -9002,7 +9002,7 @@ ahvWarn();
 <script>
 // Pensionskasse: Netto→Brutto, versicherter Lohn, Sparbeiträge, Hochrechnung 65; Ergebnis in window.PK für die Verbrauchsphase
 (()=>{
-const BANDS=[[25,34],[35,44],[45,54],[55,64],[65,70]];
+const BANDS=[[25,34],[35,44],[45,54],[55,65],[66,70]];
 // Eingaben und Auswertung von Person 2: Kopie von Person 1 mit Zusatz «_2»; die BVG-Grenzbeträge gelten für beide
 const copy=el=>{const c=el.cloneNode(true);c.querySelectorAll(".pkdet").forEach(d=>d.remove());
  [c,...c.querySelectorAll("*")].forEach(n=>{if(n.id)n.id+="_2";if(n.htmlFor)n.htmlFor+="_2";if(n.type==="radio")n.name+="_2"});el.after(c);return c};
@@ -9072,7 +9072,7 @@ function calc(){
  if(ag0>0&&r.VL===0)W.push("Kein versicherter Lohn: Altersguthaben wird nur verzinst.");
  const um=G("pkuse").value,uws=clamp(G("pkuws"),0),rente=bal*uws/100/12,yrs=Math.round(clamp($("y"),1));
  G("pkuwsBox").hidden=um!=="rente";
- const result=bdv?{mode:um,cap:bal,rente,t65:months,ag0,pts:pts.map(([a,v])=>[by+a,v])}:{mode:"none"};
+ const result=bdv?{mode:um,cap:bal,rente,t65:months,ag0,A:r.A,KA:r.KA,ES:r.ES,VL:r.VL,pts:pts.map(([a,v])=>[by+a,v])}:{mode:"none",A:r.A,KA:r.KA,ES:r.ES,VL:r.VL};
  let t=um==="rente"?`PK-Rente ab 65: ${chf(rente)} pro Monat (${chf(rente*12)} pro Jahr, Umwandlungssatz ${uws} %), nominal ohne Teuerungsausgleich. Sie fliesst oben in die Verbrauchsphase ein.`:um==="kapital"?`PK-Kapital ${chf(bal)} fliesst mit 65 oben ins Vermögen der Verbrauchsphase; die Kapitalleistungssteuer steht bei den Steuern im Ruhestand.`:"Die PK wird in der Verbrauchsphase nicht berücksichtigt.";
  if(bdv&&um!=="none"&&months<yrs*12)t+=` Alter 65 wird vor Ende der Ansparphase (${yrs} Jahre) erreicht; die PK zählt erst ab Verbrauchsbeginn${um==="kapital"?" (ohne Verzinsung bis dahin)":""}.`;
  G("pkusetxt").textContent=t;G("pkwarn").textContent=W.join(" ");
@@ -9887,6 +9887,19 @@ setTimeout(()=>{try{
  const f=document.createElement('div');f.className='field';
  f.innerHTML='<div style="display:flex;align-items:center;gap:12px"><span id="pkdl">PK Kurzerfassung</span><label class="switch" for="pkdet"><input type="checkbox" role="switch" id="pkdet" aria-label="PK detailliert erfassen"></label><span id="pkdr">PK detailliert</span></div><div class="cap small" id="pkdhint" style="margin-top:6px"></div>';
  old.after(f);old.hidden=true;pk.checked=true;
+ for(const s of ['','_2']){const box=$('pkin'+s);if(!box||$('pkeka'+s))continue;
+  const w=document.createElement('div');w.id='pkekw'+s;w.style.cssText='margin-top:18px;padding-top:14px;border-top:1px solid var(--line)';
+  w.innerHTML='<a id="pkeka'+s+'" href="pk-einkauf-rentenbildend.html#f=" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:6px;color:inherit;font-size:14px;font-weight:600;text-decoration:none">Prüfe ob PK-Einkauf rentenbildend ist ›</a><div class="cap small" style="margin-top:8px"><b>Hinweis:</b> PK-Einkäufe sollten geplant werden (Rentenwirkung, Steuern, Sperrfristen). Eine professionelle Beratung wird empfohlen.</div>';
+  box.append(w);
+  const a=$('pkeka'+s),upd=()=>{try{const k=s?1:0,P=(window.PK&&window.PK[k])||{},v={},num=i=>{const e=$(i);return e&&e.value!==''?parseFloat(e.value):NaN},put=(n,x)=>{if(isFinite(x))v[n]=x};
+   const bd=$('pkbd'+s).value,m=/^(\d{4})-(\d{2})/.exec(bd||'');if(m){put('gj',+m[1]);put('gm',+m[2])}
+   {const t=num('pkag0'+s);if(t>0)put('tot',t)}put('zg',num('pkz'+s));put('uw',num('pkuws'+s));
+   for(let i=0;i<4;i++){const an=num('pkanx'+i+s),ag=num('pkagx'+i+s);if(isFinite(an)&&isFinite(ag))v['s'+(i+1)]=Math.round((an+ag)*100)/100}
+   if(isFinite(P.A)&&P.A>0){const mx=num('pkmax'),mk=num('pkmink');put('lg',Math.round(P.VL));put('lo',P.A>=P.ES?Math.round(Math.max(Math.min(P.A,mx)-P.KA,mk)):0)}
+   v.ap=65;v.um=num('bvgp_uws')>0?num('bvgp_uws'):6.8;{const z=num('bvgp_z');if(isFinite(z))v.zo=z}
+   a.href='pk-einkauf-rentenbildend.html#f='+encodeURIComponent(JSON.stringify(v))}catch(e){console.error(e)}};
+  for(const ev of ['pointerdown','mouseenter','focus','click','touchstart'])a.addEventListener(ev,upd,{passive:true});upd();
+ }
  for(const s of ['','_2']){const pin=$('pkin'+s),ag=$('pkag0'+s);if(!pin||!ag||$('pkag65'+s))continue;
   const box=ag.closest('.box'),l=document.createElement('label'),b=document.createElement('div');
   l.htmlFor='pkag65'+s;l.textContent='Altersguthaben mit 65';b.className='box';
@@ -9943,7 +9956,7 @@ setTimeout(()=>{try{
    '<li><b>Vom Nettolohn zum AHV-Lohn:</b> '+(t('pkBd')||'')+'. Der Rechner sucht den Bruttolohn (AHV-Lohn), bei dem nach allen Abz\u00fcgen genau dieser Nettolohn bleibt (Halbierungsverfahren, 80 Schritte). Abgezogen werden die Sozialabz\u00fcge ('+(v('pksoz'+s)||v('pksoz')).toString().replace('.',',')+' %, ALV nur bis CHF 148\u2019200) und der PK-Sparbeitrag des Arbeitnehmers (Satz nach Alter, vom koordinierten Lohn). Pro Monat und pro Jahr:'+(()=>{const tb=$('pktb'+s)||$('pktb');if(!tb)return '';return '<table style="width:100%;border-collapse:collapse;margin:6px 0;font-size:13px">'+[...tb.rows].map(r=>'<tr>'+[...r.cells].map((c,i)=>'<td style="padding:3px 4px;text-align:'+(i?'right':'left')+';border-bottom:1px solid var(--line,#ddd)'+(r.classList.contains('tot')?';font-weight:700':'')+'">'+c.textContent.trim()+'</td>').join('')+'</tr>').join('')+'</table>'})()+'</li>'+
    '<li><b>AHV-Lohn:</b> '+(t('pkB')||'\u2013')+' pro Jahr (Bruttolohn aus Schritt 1).</li>'+
    '<li><b>Koordinierter Lohn:</b> '+(t('pkVL')||'\u2013')+' ('+t('pkVLd')+'). Rechnung: AHV-Lohn minus Koordinationsabzug '+chf(v('pkka'))+', h\u00f6chstens die BVG-Obergrenze '+chf(v('pkmax'))+', mindestens '+chf(v('pkmink'))+'. Unter der Eintrittsschwelle '+chf(v('pkes'))+' besteht keine Versicherung.</li>'+
-   '<li><b>Sparbeitr\u00e4ge im Obligatorium, in % des koordinierten BVG-Lohns:</b> Arbeitnehmer im Alter 25 bis 34: 3,5 %, 35 bis 44: 5 %, 45 bis 54: 7,5 %, 55 bis 64: 9 %. Der Arbeitgeber zahlt mindestens gleich viel, zusammen also 7, 10, 15 und 18 % (BVG-Standard, \u00e4nderbar in der detaillierten Erfassung). Ohne Geburtsdatum gilt f\u00fcr den Arbeitnehmer der Durchschnitt der vier Stufen von 6,25 %. Heute: '+(t('pkSB')||'\u2013')+' pro Jahr, '+t('pkSBd')+'.</li>'+
+   '<li><b>Sparbeitr\u00e4ge im Obligatorium, in % des koordinierten BVG-Lohns:</b> Arbeitnehmer im Alter 25 bis 34: 3,5 %, 35 bis 44: 5 %, 45 bis 54: 7,5 %, 55 bis 65: 9 %. Der Arbeitgeber zahlt mindestens gleich viel, zusammen also 7, 10, 15 und 18 % (BVG-Standard, \u00e4nderbar in der detaillierten Erfassung). Ohne Geburtsdatum gilt f\u00fcr den Arbeitnehmer der Durchschnitt der vier Stufen von 6,25 %. Heute: '+(t('pkSB')||'\u2013')+' pro Jahr, '+t('pkSBd')+'.</li>'+
    '<li><b>Startguthaben und Verzinsung:</b> Altersguthaben heute '+chf(ag0)+', Verzinsung '+String(z).replace('.',',')+' % pro Jahr, monatlich gerechnet. Zeit: '+(t('pk65d')||'\u2013')+'. Der Monat der Auszahlung folgt dem Geburtstagsmonat.</li>'+
    '<li><b>Monatsschritt:</b> neues Guthaben = altes Guthaben \u00d7 (1 + Verzinsung)^(1/12) + Sparbeitrag des Jahres / 12. Der Satz wechselt mit dem Alter.</li>'+
    '<li><b>Ergebnis mit 65:</b> '+(t('pk65')||'\u2013')+(parts.length>=3?' = Startguthaben '+parts[0]+' + Sparbeitr\u00e4ge '+parts[1]+' + Zinsen '+parts[2]:'')+'.</li>'+
@@ -9974,7 +9987,7 @@ setTimeout(()=>{try{
   n.addEventListener('input',()=>{if(o){o.value=n.value;fire(o,'input');fire(o,'change')}});
   if(o)o.addEventListener('input',()=>{if(document.activeElement!==n)n.value=o.value})}
  setInterval(()=>{for(const f of F){const n=$(f[0]),o=f[1]&&$(f[1]);if(o&&document.activeElement!==n&&n.value!==o.value)n.value=o.value}},1000);
- const BANDS=[[25,34,7],[35,44,10],[45,54,15],[55,64,18]],rt=a=>{const b=BANDS.find(x=>a>=x[0]&&a<=x[1]);return b?b[2]:0};
+ const BANDS=[[25,34,7],[35,44,10],[45,54,15],[55,65,18]],rt=a=>{const b=BANDS.find(x=>a>=x[0]&&a<=x[1]);return b?b[2]:0};
  for(const s of ['','_2']){const ag=$('pkag0'+s);if(!ag||$('bvgnow'+s))continue;const box=ag.closest('.box'),d=document.createElement('div');d.id='bvgnow'+s;d.className='cap small pkkeep';d.style.margin='4px 0 6px';d.setAttribute('aria-live','polite');box.before(d)}
  const render=()=>{
   const uw=$('pkuwsBox');if(uw){const c=uw.querySelector('.cap');if(c)c.textContent=$('pkuws').readOnly?'Nur Obligatorium: Es gilt der gesetzliche Mindestumwandlungssatz von '+String($('bvgp_uws').value||6.8).replace('.',',')+' %. Er ist gesperrt, solange das Altersguthaben mit 65 leer ist. Bei eigener Eingabe zum Altersguthaben mit 65 kannst du den Satz deiner Kasse eintragen.':'BVG-Mindestsatz '+String($('bvgp_uws').value||6.8).replace('.',',')+' % gilt nur fürs Obligatorium; das Reglement der Kasse ist massgebend.'}
@@ -9984,8 +9997,8 @@ setTimeout(()=>{try{
    if(!by)h='<b>BVG-Obligatorium heute:</b> mit dem Geburtsdatum berechenbar.';
    else if(!vl)h='<b>BVG-Obligatorium heute:</b> mit dem Einkommen berechenbar.';
    else if(age<25)h='<b>BVG-Obligatorium heute:</b> CHF 0 (Sparbeiträge beginnen mit 25).';
-   else{let bal=0;for(let a=25;a<=Math.min(age-1,64);a++)bal=bal*(1+z)+vl*rt(a)/100;
-    if(age<=64)bal+=vl*rt(age)/100*(now.getMonth()/12);
+   else{let bal=0;for(let a=25;a<=Math.min(age-1,65);a++)bal=bal*(1+z)+vl*rt(a)/100;
+    if(age<=65)bal+=vl*rt(age)/100*(now.getMonth()/12);
     h='<b>BVG-Obligatorium heute (Näherung): '+chf(bal)+'</b>. Rechnung: koordinierter Lohn '+chf(vl)+' × Altersgutschrift (7, 10, 15, 18 % nach Alter) pro Jahr seit dem Alter 25, verzinst mit '+String($('bvgp_z').value).replace('.',',')+' %. Der Lohn gilt als konstant. Dein tatsächliches Guthaben kann abweichen.'}
    if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}}};
  setTimeout(render,300);setInterval(render,1000);

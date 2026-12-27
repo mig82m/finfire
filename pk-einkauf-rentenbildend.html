@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PK-Einkauf rentenbildend | finfire.ch</title>
+<meta name="description" content="Rechner für die Schweizer Pensionskasse: vergleicht BVG-Mindestrente (6,8 % auf dem Obligatorium) mit der Rente aus dem Gesamtguthaben zum umhüllenden Umwandlungssatz. Zeigt, welcher Prozentsatz eines Einkaufs nicht rentenbildend ist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f4f4f4);--mut:light-dark(#555,#adadad);--line:light-dark(#c9c9c9,#3c3c3c);--field:light-dark(#b8f5d0,#0c3b22);--fink:light-dark(#000,#b8f5d0);--dead:light-dark(#8a8a8a,#8a8a8a);--go:light-dark(#0a7a43,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,legend{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:26px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.m{color:var(--mut);font-size:14px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav style="padding:14px max(16px,4vw);border-bottom:2px solid var(--ink)"><a href="index.html#pk" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#e2001a;color:#fff;font-weight:600;text-decoration:none">‹ Zurück zum finfire Rechner</a></nav>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.res{background:var(--field);color:var(--fink);padding:clamp(20px,4vw,52px) max(16px,4vw);order:2;display:flex;flex-direction:column;gap:14px}
+.in{padding:clamp(20px,4vw,52px) max(16px,4vw)}
+.in h1{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+.big{font-size:clamp(76px,13vw,150px);line-height:.95;letter-spacing:-.04em}
+.res h2{font-size:clamp(20px,2.6vw,28px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid currentColor}
+.seg button{min-height:48px;border:0;background:none;cursor:pointer;padding:6px 8px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--fink);color:var(--field)}
+.track{height:14px;border:2px solid currentColor}.track i{display:block;height:100%;background:currentColor}
+fieldset{border:0;padding:0;margin:22px 0 0}legend{font-size:18px;padding:0 0 8px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:end}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:500;line-height:1.3}
+input{display:block;width:100%;height:46px;margin-top:5px;border:0;border-bottom:2px solid var(--ink);background:light-dark(#f3f3f3,#1a1a1a);padding:0 10px;font-size:17px;font-weight:600;border-radius:0;font-variant-numeric:tabular-nums}
+input:disabled{opacity:.55;cursor:not-allowed;-webkit-text-fill-color:currentColor}label.lk::after{content:" · aus finfire";font-weight:400;opacity:.7}label.ask input{border-bottom-color:var(--go,#2a6fb0)}.warn{margin-top:14px;font-size:14px;font-weight:600}.warn:empty{display:none}
+.rs{min-height:44px;background:none;border:2px solid var(--ink);padding:0 16px;margin-top:20px;font-weight:600;cursor:pointer}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.res{order:0}}
+</style>
+<main>
+<div class="top">
+<section class="res" aria-live="polite">
+ <div class="seg"><button id="vh" aria-pressed="true">Stand heute</button><button id="vp" aria-pressed="false">Bei Pensionierung</button></div>
+ <div class="big" id="pct"></div>
+ <h2 id="ttl"></h2>
+ <p id="why"></p>
+ <div><div class="track"><i id="fill"></i></div><p id="lvl" style="font-size:15px;margin-top:6px;font-weight:600"></p></div>
+</section>
+<section class="in">
+ <h1>Ist der PK-Einkauf rentenbildend?</h1>
+ <p class="m" id="intro">Beispielzahlen – mit den Werten aus dem Vorsorgeausweis überschreiben.</p>
+ <fieldset><legend>Obligatorium (BVG)</legend><div class="g">
+  <label>Altersguthaben BVG, CHF<input id="ago" inputmode="decimal" autocomplete="off"></label>
+  <label>Versicherter Lohn BVG, CHF<input id="lo" inputmode="decimal" autocomplete="off"></label></div></fieldset>
+ <fieldset><legend>Überobligatorium und Gesamt</legend><div class="g">
+  <label>Altersguthaben überobligatorisch, CHF<input id="agu" inputmode="decimal" autocomplete="off"></label>
+  <label>Versicherter Lohn gesamt (inkl. BVG), CHF<input id="lg" inputmode="decimal" autocomplete="off"></label></div></fieldset>
+ <fieldset><legend>Umwandlungssatz und Einkauf</legend><div class="g">
+  <label>Umwandlungssatz der PK (umhüllend), %<input id="uw" inputmode="decimal" autocomplete="off"></label>
+  <label>Umwandlungssatz Obligatorium, %<input id="um" inputmode="decimal" autocomplete="off"></label>
+  <label>Geplanter Einkauf, CHF<input id="ek" inputmode="decimal" autocomplete="off"></label></div></fieldset>
+ <div class="warn" id="warn" role="status"></div>
+</section>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+svg{display:block;width:100%;height:340px;margin-top:14px}svg text{font:500 13px Inter,sans-serif;fill:var(--ink)}
+.bar{margin-top:18px}.bar div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:15px}
+.bar b{font:700 22px "Space Grotesk",sans-serif}.bar i{display:block;height:20px;margin-top:4px;background:var(--dead)}
+.bar.w i{background:var(--go)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}svg{height:290px}}
+</style>
+<section class="band two">
+ <div><h2>Die Rente bleibt flach, bis die Schwelle erreicht ist</h2><p class="m" style="margin-top:6px">Jahresrente nach Gesamtguthaben, in CHF</p><svg id="ch" role="img" aria-label="Jahresrente nach Gesamtguthaben"></svg></div>
+ <div><h2>Vergleich der Jahresrenten</h2><div id="bars"></div></div>
+</section>
+
+<style>
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 32px;margin:16px 0 0}
+dl div{border-top:2px solid var(--ink);padding:12px 0 20px}dt{font-size:14px;color:var(--mut)}dd{margin:2px 0 0;font:700 24px/1.2 "Space Grotesk",sans-serif}
+</style>
+<section class="band" style="padding-top:0"><h2>Kennzahlen</h2><dl id="kz"></dl></section>
+
+<section class="band" style="border-top:2px solid var(--ink)">
+ <h2>Annahmen bis zur Pensionierung</h2>
+ <p style="margin-top:8px">Massgebend ist der Vergleich im Zeitpunkt der Pensionierung. Hier wirken die beiden Löhne: Sie bestimmen, wie schnell Obligatorium und Gesamtguthaben wachsen.</p>
+ <div class="two"><div>
+ <fieldset><div class="g">
+  <label>Geburtsmonat (1–12)<input id="gm" inputmode="numeric" autocomplete="off"></label>
+  <label>Geburtsjahr<input id="gj" inputmode="numeric" autocomplete="off"></label>
+  <label>Pensionierung mit Alter<input id="ap" inputmode="numeric" autocomplete="off"></label>
+  <label>Zins Obligatorium, %<input id="zo" inputmode="decimal" autocomplete="off"></label>
+  <label>Zins PK auf Gesamtguthaben, %<input id="zg" inputmode="decimal" autocomplete="off"></label></div></fieldset>
+ <fieldset><legend>Sparsätze der PK, % des versicherten Lohns</legend><div class="g g4">
+  <label>25–34<input id="s1" inputmode="decimal" autocomplete="off"></label><label>35–44<input id="s2" inputmode="decimal" autocomplete="off"></label><label>45–54<input id="s3" inputmode="decimal" autocomplete="off"></label><label>55–65<input id="s4" inputmode="decimal" autocomplete="off"></label></div>
+  <p class="m" style="margin-top:8px">Vorbelegt mit den BVG-Mindestsätzen 7/10/15/18 %. Diese gelten im Rechner fix für das Obligatorium.</p></fieldset>
+ <button class="rs" id="rst">Auf Beispiel zurücksetzen</button></div>
+ <dl id="pj" style="grid-template-columns:minmax(0,1fr);align-content:start"></dl></div>
+</section>
+
+<style>.n{background:var(--field);color:var(--fink)}.n ul{margin:14px 0 0;padding-left:20px;max-width:75ch}.n li{margin-bottom:8px}.n a{color:inherit}</style>
+<section class="band n"><h2>Was der Rechner voraussetzt</h2><ul>
+ <li>Umhüllende Kasse mit einem einzigen Umwandlungssatz: Ausbezahlt wird der höhere Betrag aus reglementarischer Rente und BVG-Mindestrente. Bei gesplitteten Sätzen gilt die Schwelle nicht.</li>
+ <li>Der Einkauf fliesst ganz ins Überobligatorium. Wiedereinkäufe nach Scheidung und WEF-Rückzahlungen können anteilig dem Obligatorium gutgeschrieben werden.</li>
+ <li>«Nicht rentenbildend» betrifft nur die Rente. Das Kapital erhöht sich trotzdem, was bei Kapitalbezug zählt. Steuerwirkung und dreijährige Sperrfrist sind nicht eingerechnet.</li>
+ <li>6,8 % gelten im Referenzalter 65. Bei früherer Pensionierung den Satz gemäss Reglement anpassen.</li>
+ <li>Höchstwert Obligatorium: lückenlos seit Alter 25 (frühestens 1985) zum maximalen koordinierten Lohn und BVG-Mindestzins, Sätze für Männer. Künftig höhere Grenzbeträge sind nicht eingerechnet.</li>
+ <li>Löhne, Sätze und Zinsen bleiben in der Projektion konstant. Gerechnet wird ab heute bis Ende des Geburtsmonats im Pensionierungsalter, mit Gutschriften anteilig nach Monaten. Alter = Kalenderjahr minus Geburtsjahr. Verbindlich ist die Berechnung der Kasse.</li></ul>
+ <p style="margin-top:14px;font-size:14px">Werte 2027: Mindestzins 2 % (<a href="https://www.admin.ch/de/newnsb/8DF8zxcfvu7l">Bundesrat, 4.11.2026</a>), Koordinationsabzug CHF 26’880 (<a href="https://www.bsv.admin.ch/de/newnsb/BqB41FVYi5FB">BSV, 2.10.2026</a>), höchster koordinierter Lohn CHF 65’280 (daraus gerechnet: 3 × 30’720 − 26’880). Mindestumwandlungssatz 6,8 %: Art. 14 BVG. Höchstwerte: <a href="https://www.bsv.admin.ch/dam/de/sd-web/x5c-e403Y76H/Avoirs_vieillesse_d_2026_liens.pdf">BSV-Tabellen BVG-Altersguthaben</a>.</p>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let L=null;try{if(location.hash.startsWith('#f='))L=JSON.parse(decodeURIComponent(location.hash.slice(3)))}catch(e){L=null}
+if(L&&(typeof L!=='object'||!Object.keys(L).length))L=null;
+const D={ago:150000,lo:65280,agu:34000,lg:90000,uw:5,um:6.8,ek:40000,gm:6,gj:1976,ap:65,zo:2,zg:2,s1:7,s2:10,s3:15,s4:18};
+const money=['ago','lo','agu','lg','ek'],KEY=L?'pk-einkauf-fin-v1':'pk-einkauf-v1';
+const LK=new Set(),FIN=['ago','ek','zo'];
+if(L){for(const i in D)if(typeof L[i]==='number'&&isFinite(L[i])){D[i]=L[i];LK.add(i)}
+ if(typeof L.tot==='number'&&L.tot>=0){LK.add('agu');L.tot=Math.round(L.tot)}else delete L.tot
+ D.ago=0;D.ek=0;if(!LK.has('agu'))D.agu=0}
+const num=s=>{const n=parseFloat(String(s).replace(/[^\d.,-]/g,'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const f=(n,d=0)=>{const[a,b]=Math.abs(n).toFixed(d).split('.');return(n<0&&+Math.abs(n).toFixed(d)?'−':'')+a.replace(/\B(?=(\d{3})+$)/g,'’')+(b?','+b:'')};
+const chf=n=>'CHF\u00a0'+f(Math.round(n));
+const p=(n,d=1)=>f(n,d).replace(/(,\d*?)0+$/,'$1').replace(/,$/,'')+'\u00a0%';
+const show=(i,v)=>$(i).value=(L&&!v&&(i==='ago'||i==='ek'||i==='agu'))?'':money.includes(i)?f(v):String(v).replace('.',',');
+let view='h';
+const BV=a=>a<25?0:a<35?7:a<45?10:a<55?15:18;
+// BVG-Reihen: maximaler koordinierter Lohn und Mindestzins, jeweils ab Jahr
+const ML=[[1985,33120],[1986,34560],[1988,36000],[1990,38400],[1992,43200],[1993,45120],[1995,46560],[1997,47760],[1999,48240],[2001,49440],[2003,50640],[2005,54825],[2007,56355],[2009,58140],[2011,59160],[2013,59670],[2015,59925],[2019,60435],[2021,60945],[2023,62475],[2025,64260],[2027,65280]];
+const MZ=[[1985,4],[2003,3.25],[2004,2.25],[2005,2.5],[2008,2.75],[2009,2],[2012,1.5],[2014,1.75],[2016,1.25],[2017,1],[2024,1.25],[2027,2]];
+const at=(L,y)=>L.reduce((r,e)=>e[0]<=y?e[1]:r,L[0][1]),YR=new Date().getFullYear(),NM=new Date().getMonth()+1;
+// Höchstes BVG-Guthaben Ende laufender Monat: seit Alter 25 (frühestens 1985) lückenlos zum Maximallohn
+function maxBvg(g){let O=0;for(let y=Math.max(1985,g+25);y<=YR&&y-g<=65;y++){const m=y===YR?NM/12:1;O=O*(1+at(MZ,y)/100*m)+at(ML,y)*BV(y-g)/100*m}return O}
+// Zustand: O Obligatorium, T Gesamt, E Einkauf (alles auf denselben Zeitpunkt)
+function calc(O,T,E,u,m){
+ const min=O*m/100,S=u?O*m/u:0,gap=Math.max(0,S-T),nf=Math.min(E,gap);
+ const r0=Math.max(min,T*u/100),r1=Math.max(min,(T+E)*u/100);
+ return{O,T,E,u,m,min,S,gap,nf,r0,r1,share:E>0?nf/E*100:gap>.5?100:0};
+}
+// Ab heute bis Ende Geburtsmonat im Pensionierungsalter; Gutschriften anteilig nach Monaten, im laufenden Jahr unverzinst
+function project(v){
+ const end=v.gj+v.ap;let O=v.ago,T=v.ago+v.agu,F=1,mt=0,low=false;
+ for(let y=YR;y<=end;y++){
+  const mo=Math.max(0,(y===end?v.gm:12)-(y===YR?NM:0))/12,a=y-v.gj,s=a<25?0:a<35?v.s1:a<45?v.s2:a<55?v.s3:v.s4;
+  if(!mo)continue;const go=v.lo*(a>65?0:BV(a))/100,gg=v.lg*s/100;if(gg<go-.5)low=true;mt+=mo*12;
+  O=O*(1+v.zo/100*mo)+go*mo;T=T*(1+v.zg/100*mo)+gg*mo;F*=1+v.zg/100*mo}
+ return{n:mt,O,T,F,low};
+}
+let cur;
+function draw(){
+ if(!cur)return;const s=$('ch'),W=s.clientWidth,H=s.clientHeight,c=cur;if(!W||!(c.u>0)||!(c.O>0)){s.innerHTML='';return}
+ const L=8,R=W-8,B=H-46,t=54,end=c.T+c.E;
+ const x0=Math.min(c.O,c.T)*.9,x1=Math.max(c.S,end,c.O)*1.1;
+ const ym=Math.max(c.min,x1*c.u/100),y0=c.min-(ym-c.min)*.9-c.min*.04,X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>B-(v-y0)/(ym-y0)*(B-t);
+ const P=v=>Math.max(c.min,v*c.u/100),k=Math.max(x0,Math.min(x1,c.S));
+ const anc=x=>x<W*.28?'start':x>W*.72?'end':'middle';
+ const dot=(v,lab,dy,fill)=>{const x=X(v),a=anc(x);return`<line x1="${x}" x2="${x}" y1="${Y(P(v))}" y2="${B}" stroke="var(--ink)" stroke-dasharray="3 4"/><circle cx="${x}" cy="${Y(P(v))}" r="7" fill="${fill}" stroke="var(--ink)" stroke-width="2.5"/><text x="${x}" y="${B+dy}" text-anchor="${a}">${lab} ${f(v)}</text>`};
+ const kx=X(k);
+ s.innerHTML=`<rect x="${L}" y="${t}" width="${Math.max(0,kx-L)}" height="${B-t}" fill="var(--line)" opacity=".45"/>
+ <rect x="${kx}" y="${t}" width="${Math.max(0,R-kx)}" height="${B-t}" fill="var(--field)"/>
+ <line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="2"/>
+ <text x="${kx}" y="16" text-anchor="${anc(kx)}" style="font-weight:600">Schwelle ${f(c.S)}</text>
+ ${kx-L>120?`<text x="${kx-8}" y="${t-10}" text-anchor="end">nicht rentenbildend</text>`:''}${R-kx>95?`<text x="${kx+8}" y="${t-10}">rentenbildend</text>`:''}
+ <line x1="${kx}" x2="${kx}" y1="24" y2="${B}" stroke="var(--ink)" stroke-width="2"/>
+ <path d="M${L} ${Y(P(x0))}L${kx} ${Y(P(k))}L${R} ${Y(P(x1))}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+ ${dot(c.T,'Guthaben',19,'var(--bg)')}${c.E>0?dot(end,'mit Einkauf',38,'var(--go)'):''}`;
+}
+const kv=a=>a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+function run(){
+ if(L&&L.tot!=null)show('agu',Math.max(0,L.tot-num($('ago').value)));
+ const v={};for(const i in D)v[i]=num($(i).value);
+ try{localStorage.setItem(KEY,JSON.stringify(L?Object.fromEntries(FIN.map(i=>[i,v[i]])):v))}catch(e){}
+ const j=project(v),h=calc(v.ago,v.ago+v.agu,v.ek,v.uw,v.um),r=calc(j.O,j.T,v.ek*j.F,v.uw,v.um),c=cur=view==='h'?h:r;
+ const ok=v.uw>0&&v.um>0&&v.ago>0;
+ $('vh').textContent='Stand heute'+(ok?': '+p(h.share,0):'');$('vp').textContent='Pensionierung '+f(v.ap)+(ok?': '+p(r.share,0):'');
+ $('vh').setAttribute('aria-pressed',view==='h');$('vp').setAttribute('aria-pressed',view!=='h');
+ const w=[];
+ if(v.lo>65280)w.push('Der BVG-Lohn liegt über dem Maximum 2027 von CHF 65’280.');
+ const mh=maxBvg(v.gj),mj=project({...v,ago:mh,agu:0,lo:65280}).O;
+ if(v.ago>mh+1)w.push(`Das BVG-Guthaben ist unplausibel: Mit Jahrgang ${v.gj} sind höchstens ${chf(mh)} möglich. Eingabe mit dem Vorsorgeausweis vergleichen.`);
+ if(L&&L.tot!=null&&v.ago>L.tot+.5)w.push('Das BVG-Guthaben ist höher als das Gesamtguthaben aus dem finfire Rechner ('+chf(L.tot)+').');
+ if(v.lg<v.lo)w.push('Der versicherte Lohn gesamt ist tiefer als der BVG-Lohn.');
+ if(v.uw>v.um)w.push('Der PK-Satz liegt über dem Satz des Obligatoriums. Bitte prüfen.');
+ if(j.low)w.push('In einzelnen Jahren liegt die Gutschrift der PK unter dem BVG-Minimum. Sparsätze unten prüfen.');
+ if(v.gj+v.ap<YR)w.push('Das Pensionierungsalter ist bereits überschritten.');
+ if(v.gm<1||v.gm>12||v.gj<1900||v.gj>YR)w.push('Geburtsmonat und Geburtsjahr prüfen.');
+ if(v.ap>65)w.push('Nach 65 gibt es keine BVG-Gutschriften mehr. Der Rechner ist bis 65 ausgelegt.');
+ $('warn').textContent=w.join(' ');
+ if(!ok){$('pct').textContent='–';$('ttl').textContent='BVG-Guthaben und Umwandlungssätze eingeben';$('why').textContent=$('lvl').textContent='';$('fill').style.width=0;$('bars').innerHTML=$('kz').innerHTML=$('pj').innerHTML='';cur=null;$('ch').innerHTML='';return}
+ const E=c.E,fut=view!=='h'&&E>0&&j.F!==1,reached=c.gap<=.5;
+ $('pct').textContent=p(c.share);
+ $('ttl').textContent=E>0?(reached?'Der Einkauf ist voll rentenbildend':c.share>99.95?'Der ganze Einkauf ist nicht rentenbildend':'des Einkaufs sind nicht rentenbildend'):(reached?'Schwelle erreicht: Jeder weitere Einkauf ist rentenbildend':'des nächsten Einkaufs sind nicht rentenbildend');
+ $('why').textContent=(E>0?(reached?'Die reglementarische Rente liegt bereits auf oder über der BVG-Mindestrente. ':`${chf(c.nf)} von ${chf(E)}${fut?' (Einkauf mit Zins)':''} füllen nur die Lücke zur BVG-Mindestrente. Rentenbildend sind ${chf(E-c.nf)}. `):(reached?'':`Das gilt für die ersten ${chf(c.gap)}. `))+(E>0?`Die Rente steigt um ${chf(c.r1-c.r0)} pro Jahr.`:'');
+ const q=c.S?c.T/c.S*100:100;$('fill').style.width=Math.min(100,q)+'%';
+ $('lvl').textContent=reached?`Schwelle erreicht: Guthaben ${chf(c.T)}, nötig ${chf(c.S)}`:`Schwelle zu ${p(Math.min(q,99.9))} erreicht, es fehlen ${chf(c.gap)}`;
+ const B=[['Obligatorium: '+f(c.O)+' × '+p(c.m,2),c.min],['Gesamtguthaben: '+f(c.T)+' × '+p(c.u,2),c.T*c.u/100]];
+ if(E>0)B.push(['Gesamt mit Einkauf: '+f(c.T+E)+' × '+p(c.u,2),(c.T+E)*c.u/100]);
+ const mx=Math.max(...B.map(b=>b[1])),base=Math.max(B[0][1],B[1][1]);
+ $('bars').innerHTML=B.map((b,i)=>{const win=i<2?b[1]>=base-.005&&!(i===1&&B[0][1]>=b[1]):b[1]>B[0][1];
+  return`<div class="bar${win?' w':''}"><div><span>${b[0]}</span><b>${chf(b[1])}</b></div><i style="width:${b[1]/mx*100}%"></i><span class="m">${chf(b[1]/12)} pro Monat${i<2&&win?' · heute massgebend'.replace('heute',view==='h'?'heute':'ohne Einkauf'):i===2&&!win?' · unter der BVG-Mindestrente, darum ohne Wirkung':''}</span></div>`}).join('')
+  +`<p style="margin-top:18px;font-weight:600">${Math.abs(B[0][1]-B[1][1])<.5?'Beide Renten sind gleich hoch.':B[0][1]>B[1][1]?`Ohne Einkauf ist die BVG-Mindestrente um ${chf(B[0][1]-B[1][1])} pro Jahr höher.`:`Ohne Einkauf ist die Rente aus dem Gesamtguthaben um ${chf(B[1][1]-B[0][1])} pro Jahr höher.`}</p>`;
+ const U=Math.max(0,c.T-c.O),dead=Math.max(0,Math.min(U,c.S-c.O));
+ $('kz').innerHTML=kv([['Schwelle Gesamtguthaben (Obligatorium × '+p(c.m,2)+' ÷ '+p(c.u,2)+')',chf(c.S)],['Nicht rentenbildender Teil des Überobligatoriums',U?p(dead/U*100)+' <span style="font-size:16px">('+chf(dead)+')</span>':'–'],['Tatsächlicher Umwandlungssatz auf dem Einkauf',E>0?p((c.r1-c.r0)/E*100,2):'–'],['Umwandlungssatz, ab dem jeder Einkauf zählt',c.T?p(c.min/c.T*100,2):'–']]);
+ $('pj').innerHTML=kv([['Obligatorium mit '+f(v.ap),chf(j.O)],['Höchstens mögliches Obligatorium heute',chf(mh)],['Höchstens mögliches Obligatorium mit '+f(v.ap),chf(mj)],['Gesamtguthaben mit '+f(v.ap)+', ohne Einkauf',chf(j.T)],['Einkauf mit Zins nach '+Math.floor(j.n/12)+' Jahren und '+Math.round(j.n%12)+' Monaten',chf(v.ek*j.F)],['Einkauf heute, der bis '+f(v.ap)+' ohne Rentenwirkung bleibt',chf(r.gap/j.F)]]);
+ draw();
+}
+let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(sv&&sv.ago===250000&&sv.agu===60000&&sv.ek===50000)sv=null; // altes, unmögliches Beispiel
+if(sv&&sv.al&&!sv.gj)sv.gj=YR-Math.round(sv.al);
+for(const i in D){show(i,sv&&typeof sv[i]==='number'&&(!L||FIN.includes(i))?sv[i]:D[i]);if(LK.has(i)){$(i).disabled=true;$(i).parentElement.classList.add('lk')}else if(L)$(i).parentElement.classList.add('ask');$(i).addEventListener('input',run);$(i).addEventListener('focus',e=>e.target.select());$(i).addEventListener('change',()=>{show(i,num($(i).value));run()})}
+$('vh').onclick=()=>{view='h';run()};$('vp').onclick=()=>{view='p';run()};
+$('rst').onclick=()=>{for(const i in D)if(!LK.has(i))show(i,D[i]);run()};
+if(L){$('intro').textContent='Die grau hinterlegten Werte stammen aus dem finfire Rechner und sind hier nicht änderbar (dort anpassen). Bitte nur ergänzen: BVG-Altersguthaben gemäss Vorsorgeausweis und geplanter Einkauf.';$('ago').placeholder='gemäss Vorsorgeausweis';$('ek').placeholder='geplanter Einkauf'}
+run();const ro=new ResizeObserver(draw);ro.observe($('ch'));
+}
+</script>
+</body></html>
