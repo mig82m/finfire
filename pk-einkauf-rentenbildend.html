@@ -35,7 +35,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-size:18px;padding:0 0 8p
 .g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 label{display:block;font-size:14px;font-weight:500;line-height:1.3}
 input{display:block;width:100%;height:46px;margin-top:5px;border:0;border-bottom:2px solid var(--ink);background:light-dark(#f3f3f3,#1a1a1a);padding:0 10px;font-size:17px;font-weight:600;border-radius:0;font-variant-numeric:tabular-nums}
-input:disabled{opacity:.55;cursor:not-allowed;-webkit-text-fill-color:currentColor}label.lk::after{content:" · aus finfire";font-weight:400;opacity:.7}label.ask input{border-bottom-color:var(--go,#2a6fb0)}.warn{margin-top:14px;font-size:14px;font-weight:600}.warn:empty{display:none}
+input:disabled{opacity:.55;cursor:not-allowed;-webkit-text-fill-color:currentColor}label.lk::after{content:" · aus finfire";font-weight:400;opacity:.7}label.askf input{border-bottom-color:var(--go,#2a6fb0)}.warn{margin-top:14px;font-size:14px;font-weight:600}.warn:empty{display:none}
 .rs{min-height:44px;background:none;border:2px solid var(--ink);padding:0 16px;margin-top:20px;font-weight:600;cursor:pointer}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.res{order:0}}
 </style>
@@ -61,6 +61,7 @@ input:disabled{opacity:.55;cursor:not-allowed;-webkit-text-fill-color:currentCol
   <label>Umwandlungssatz der PK (umhüllend), %<input id="uw" inputmode="decimal" autocomplete="off"></label>
   <label>Umwandlungssatz Obligatorium, %<input id="um" inputmode="decimal" autocomplete="off"></label>
   <label>Geplanter Einkauf, CHF<input id="ek" inputmode="decimal" autocomplete="off"></label></div></fieldset>
+ <p class="m" style="margin-top:12px">Möglichen Einkaufsbetrag bei der Kasse anfragen. <a href="#pruefen" style="color:inherit;font-weight:600">Checkliste vor dem Einkauf</a></p>
  <div class="warn" id="warn" role="status"></div>
 </section>
 </div>
@@ -84,6 +85,25 @@ dl div{border-top:2px solid var(--ink);padding:12px 0 20px}dt{font-size:14px;col
 </style>
 <section class="band" style="padding-top:0"><h2>Kennzahlen</h2><dl id="kz"></dl></section>
 
+<style>
+.chk ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px}
+.chk li{border-top:1px solid var(--line)}.chk label{display:flex;gap:12px;padding:12px 0;font-size:15px;font-weight:400;line-height:1.45;cursor:pointer}
+.chk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--go)}.chk b{display:block;font-weight:600}
+.ask{background:var(--field);color:var(--fink);padding:18px 20px;margin-top:16px;font-weight:600;max-width:none}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 32px;margin-top:32px}.pts h3{font:700 20px/1.2 "Space Grotesk",sans-serif;margin:0 0 8px;border-top:2px solid var(--ink);padding-top:12px}.pts p{font-size:15px}.pts a{color:inherit}
+</style>
+<section class="band chk" id="pruefen" style="border-top:2px solid var(--ink)">
+ <h2>Vor dem Einkauf prüfen</h2>
+ <p class="ask">Einkaufsmöglichkeit zuerst bei der Pensionskasse anfragen. Nur sie kann den möglichen Betrag verbindlich berechnen. Dieser Rechner prüft ihn nicht.</p>
+ <ul><li><label for="k1"><input type="checkbox" id="k1"><span><b>Einkaufspotenzial</b>Aktuelle, schriftliche Berechnung der Kasse verlangen. Der Vorsorgeausweis zeigt oft nur einen Richtwert.</span></label></li><li><label for="k2"><input type="checkbox" id="k2"><span><b>WEF-Vorbezug</b>Ein Vorbezug für Wohneigentum muss vor einem freiwilligen Einkauf zurückbezahlt sein. Ausnahme: Wiedereinkauf nach Scheidung.</span></label></li><li><label for="k3"><input type="checkbox" id="k3"><span><b>Weitere Vorsorgeguthaben</b>Freizügigkeitsguthaben, grosse 3a-Guthaben (etwa aus selbständiger Tätigkeit) und bereits bezogene Altersleistungen können das Potenzial kürzen.</span></label></li><li><label for="k4"><input type="checkbox" id="k4"><span><b>Zuzug aus dem Ausland</b>Wer noch nie in einer Schweizer Kasse war, darf in den ersten fünf Jahren pro Jahr höchstens 20 % des versicherten Lohns einkaufen.</span></label></li><li><label for="k5"><input type="checkbox" id="k5"><span><b>Rente oder Kapital</b>Ist der Einkauf für die Rente gedacht, zählt der rentenbildende Teil oben. Bei Kapitalbezug zählt die Sperrfrist.</span></label></li><li><label for="k6"><input type="checkbox" id="k6"><span><b>Verwendung in der Kasse</b>Fliesst der Einkauf ins Überobligatorium? Welcher Zins und welcher Umwandlungssatz gelten, und sind Senkungen angekündigt?</span></label></li><li><label for="k7"><input type="checkbox" id="k7"><span><b>Todesfall und Invalidität</b>Wird der Einkauf beim Tod zusätzlich ausbezahlt, und an wen? Das regelt das Reglement.</span></label></li><li><label for="k8"><input type="checkbox" id="k8"><span><b>Finanzielle Lage der Kasse</b>Deckungsgrad und mögliche Sanierungsmassnahmen ansehen.</span></label></li><li><label for="k9"><input type="checkbox" id="k9"><span><b>Stellenwechsel oder Kündigung</b>Ein Wechsel ändert Vorsorgeplan, Umwandlungssatz und Potenzial. Eine laufende Sperrfrist gilt weiter.</span></label></li><li><label for="k10"><input type="checkbox" id="k10"><span><b>Liquidität</b>Das Geld ist gebunden. Reserve, Hypothek und grössere Ausgaben vorher einplanen.</span></label></li><li><label for="k11"><input type="checkbox" id="k11"><span><b>Steuern und Alternativen</b>Grenzsteuersatz im Einkaufsjahr, spätere Besteuerung von Rente oder Kapital, Säule 3a und freie Anlage vergleichen.</span></label></li><li><label for="k12"><input type="checkbox" id="k12"><span><b>Termin</b>Die Zahlung muss im gewünschten Steuerjahr bei der Kasse eintreffen. Frist der Kasse erfragen und Bescheinigung aufbewahren.</span></label></li></ul>
+ <div class="pts">
+  <div><h3>Drei Jahre Sperrfrist</h3><p>Leistungen aus einem Einkauf dürfen drei Jahre lang nicht als Kapital bezogen werden (Art. 79b Abs. 3 BVG). Das betrifft Kapitalbezug im Alter, WEF-Vorbezug und Barauszahlung. Jeder Einkauf löst eine eigene Frist aus.</p><p style="margin-top:8px">Steuerlich ist die Praxis strenger: Bei einem Kapitalbezug innert drei Jahren wird der Abzug des Einkaufs grundsätzlich verweigert, auch wenn das Kapital aus älterem Guthaben stammt (<a href="https://www.bger.ch/ext/eurospider/live/de/php/aza/http/index.php?highlight_docid=aza%3A%2F%2F12-03-2010-2C_658-2009&amp;lang=de&amp;type=show_document&amp;zoom=YES">BGer 2C_658/2009</a>). Wiedereinkäufe nach Scheidung sind ausgenommen.</p></div>
+  <div><h3>Mehrere kleinere Einkäufe statt eines grossen</h3><p>Auf mehrere Steuerjahre verteilt sparen Einkäufe in der Regel mehr Steuern. Bei progressiven Tarifen wirkt jeder Abzug auf den obersten, am höchsten besteuerten Teil des Einkommens. Ein einzelner grosser Einkauf reicht in tiefer besteuerte Stufen hinunter.</p><p style="margin-top:8px">Mehrere Zahlungen im selben Jahr bringen diesen Vorteil nicht. Bei Einheitssteuersätzen fällt er kleiner aus. Der nicht rentenbildende Anteil ändert sich durch die Staffelung kaum.</p></div>
+  <div><h3>Früh planen und beraten lassen</h3><p>Einkäufe über mehrere Jahre planen und auf Pensionierung, Kapitalbezug, Wohneigentum und Jahre mit hohem Einkommen abstimmen. Bei geplantem Kapitalbezug den letzten Einkauf mehr als drei Jahre vorher leisten.</p><p style="margin-top:8px;font-weight:600">Vor einem Einkauf empfiehlt sich eine professionelle Vorsorge- und Steuerberatung.</p></div>
+ </div>
+ <p class="m" style="margin-top:24px">Grundlagen: Art. 79b BVG, Art. 60a und 60b BVV 2 (fedlex.admin.ch), <a style="color:inherit" href="https://sozialversicherungen.admin.ch/de/d/6875/download">BSV-Mitteilungen zur beruflichen Vorsorge</a>.</p>
+</section>
+
 <section class="band" style="border-top:2px solid var(--ink)">
  <h2>Annahmen bis zur Pensionierung</h2>
  <p style="margin-top:8px">Massgebend ist der Vergleich im Zeitpunkt der Pensionierung. Hier wirken die beiden Löhne: Sie bestimmen, wie schnell Obligatorium und Gesamtguthaben wachsen.</p>
@@ -105,7 +125,7 @@ dl div{border-top:2px solid var(--ink);padding:12px 0 20px}dt{font-size:14px;col
 <section class="band n"><h2>Was der Rechner voraussetzt</h2><ul>
  <li>Umhüllende Kasse mit einem einzigen Umwandlungssatz: Ausbezahlt wird der höhere Betrag aus reglementarischer Rente und BVG-Mindestrente. Bei gesplitteten Sätzen gilt die Schwelle nicht.</li>
  <li>Der Einkauf fliesst ganz ins Überobligatorium. Wiedereinkäufe nach Scheidung und WEF-Rückzahlungen können anteilig dem Obligatorium gutgeschrieben werden.</li>
- <li>«Nicht rentenbildend» betrifft nur die Rente. Das Kapital erhöht sich trotzdem, was bei Kapitalbezug zählt. Steuerwirkung und dreijährige Sperrfrist sind nicht eingerechnet.</li>
+ <li>«Nicht rentenbildend» betrifft nur die Rente. Das Kapital erhöht sich trotzdem, was bei Kapitalbezug zählt. Steuern und Sperrfrist sind nicht eingerechnet.</li>
  <li>6,8 % gelten im Referenzalter 65. Bei früherer Pensionierung den Satz gemäss Reglement anpassen.</li>
  <li>Höchstwert Obligatorium: lückenlos seit Alter 25 (frühestens 1985) zum maximalen koordinierten Lohn und BVG-Mindestzins, Sätze für Männer. Künftig höhere Grenzbeträge sind nicht eingerechnet.</li>
  <li>Löhne, Sätze und Zinsen bleiben in der Projektion konstant. Gerechnet wird ab heute bis Ende des Geburtsmonats im Pensionierungsalter, mit Gutschriften anteilig nach Monaten. Alter = Kalenderjahr minus Geburtsjahr. Verbindlich ist die Berechnung der Kasse.</li></ul>
@@ -213,10 +233,12 @@ function run(){
 let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(sv&&sv.ago===250000&&sv.agu===60000&&sv.ek===50000)sv=null; // altes, unmögliches Beispiel
 if(sv&&sv.al&&!sv.gj)sv.gj=YR-Math.round(sv.al);
-for(const i in D){show(i,sv&&typeof sv[i]==='number'&&(!L||FIN.includes(i))?sv[i]:D[i]);if(LK.has(i)){$(i).disabled=true;$(i).parentElement.classList.add('lk')}else if(L)$(i).parentElement.classList.add('ask');$(i).addEventListener('input',run);$(i).addEventListener('focus',e=>e.target.select());$(i).addEventListener('change',()=>{show(i,num($(i).value));run()})}
+for(const i in D){show(i,sv&&typeof sv[i]==='number'&&(!L||FIN.includes(i))?sv[i]:D[i]);if(LK.has(i)){$(i).disabled=true;$(i).parentElement.classList.add('lk')}else if(L)$(i).parentElement.classList.add('askf');$(i).addEventListener('input',run);$(i).addEventListener('focus',e=>e.target.select());$(i).addEventListener('change',()=>{show(i,num($(i).value));run()})}
 $('vh').onclick=()=>{view='h';run()};$('vp').onclick=()=>{view='p';run()};
 $('rst').onclick=()=>{for(const i in D)if(!LK.has(i))show(i,D[i]);run()};
 if(L){$('intro').textContent='Die grau hinterlegten Werte stammen aus dem finfire Rechner und sind hier nicht änderbar (dort anpassen). Bitte nur ergänzen: BVG-Altersguthaben gemäss Vorsorgeausweis und geplanter Einkauf.';$('ago').placeholder='gemäss Vorsorgeausweis';$('ek').placeholder='geplanter Einkauf'}
+const CK='pk-einkauf-check-v1',cks=[...document.querySelectorAll('.chk input')];let cs=[];try{cs=JSON.parse(localStorage.getItem(CK))||[]}catch(e){}
+for(const c of cks){c.checked=cs.includes(c.id);c.addEventListener('change',()=>{try{localStorage.setItem(CK,JSON.stringify(cks.filter(x=>x.checked).map(x=>x.id)))}catch(e){}})}
 run();const ro=new ResizeObserver(draw);ro.observe($('ch'));
 }
 </script>
