@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budget-Vergleich mit dem BFS | finfire.ch</title>
+<link rel="canonical" href="https://www.finfire.ch/budget-vergleich-bfs.html">
+<meta name="description" content="Budget mit den Durchschnittswerten der Haushaltsbudgeterhebung des Bundesamts für Statistik vergleichen: Einkommen, Konsum, Miete, Krankenkasse, Ferien und Sparen, mit Abweichung in Franken und Prozent und eigener Teuerung über zehn Jahre.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f4f4f4);--mut:light-dark(#555,#adadad);--line:light-dark(#c9c9c9,#3c3c3c);--field:light-dark(#b8f5d0,#0c3b22);--fink:light-dark(#000,#b8f5d0);--go:light-dark(#0a7a43,#b8f5d0);--red:light-dark(#e2001a,#ff6b6b);--inp:light-dark(#f3f3f3,#1a1a1a);--track:light-dark(#e6e6e6,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.v{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(20px,4vw,48px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.nav{padding:14px max(16px,4vw);border-bottom:2px solid var(--ink)}
+.nav a{display:inline-block;padding:10px 16px;border-radius:6px;background:#e2001a;color:#fff;font-weight:600;text-decoration:none}
+h1{font-size:clamp(28px,4vw,40px)}
+.sub{color:var(--mut);font-size:15px;margin-top:8px}
+.tag{font-size:13px;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between;margin-top:20px}
+.bar>div:first-child{flex:1 1 260px}
+label{display:block;font-size:14px;font-weight:500;line-height:1.3;margin-bottom:4px}
+select,.inp input{width:100%;height:46px;border:0;border-bottom:2px solid var(--ink);background:var(--inp);color:inherit;font:600 17px Inter,system-ui,sans-serif;padding:0 10px;border-radius:0;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg button{min-height:44px;border:0;background:none;color:inherit;cursor:pointer;padding:6px 16px;font:600 15px Inter,system-ui,sans-serif}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:400;margin:0}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--go)}
+.link{font:inherit;font-size:14px;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.note{border:2px solid var(--red);padding:10px 14px;font-size:14px;font-weight:600;margin-top:16px;max-width:none}
+.hf{background:var(--field);color:var(--fink);padding:12px 16px;margin-top:16px;font-size:14px;font-weight:600;max-width:none}
+.res{background:var(--field);color:var(--fink)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 32px}
+.sum .k{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.sum .v{font-size:clamp(34px,5vw,56px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sum .s{font-size:14px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 40px}
+.grp{grid-column:1/-1;font:700 20px/1.2 "Space Grotesk",sans-serif;margin-top:28px;padding-top:0}
+.row{border-top:2px solid var(--ink);padding:14px 0 22px;display:grid;gap:12px 16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+.row .head{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.row h2{font-size:18px}
+.inp{display:flex;align-items:center;background:var(--inp);border-bottom:2px solid var(--ink)}
+.inp span{color:var(--mut);font-size:14px;margin-left:10px;white-space:nowrap}
+.inp input{border:0;background:transparent;height:44px}
+.inp.ro{background:transparent;border-bottom-color:var(--line)}
+.inp.ro input{color:var(--mut)}
+.dev{grid-column:1/-1}
+.scale{position:relative;height:14px;background:var(--track)}
+.scale::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.fill{position:absolute;top:0;bottom:0}
+.devtext{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.good{color:var(--go)}.warn{color:var(--red)}
+.proj{border-top:2px solid var(--ink)}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px 16px;margin:16px 0}
+.rates .inp input{text-align:right}
+.chart{display:block;width:100%;height:auto;margin-top:18px}
+.chart text{fill:var(--ink);font:500 11px Inter,sans-serif}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.legend i{display:inline-block;width:20px;height:4px;vertical-align:middle;margin-right:6px}
+.foot{border-top:2px solid var(--ink);display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--mut)}
+.foot a{color:inherit;font-weight:600}
+.foot p{max-width:90ch}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav class="nav"><a id="back" href="index.html#bvgl">‹ Zurück zum finfire Rechner</a></nav>
+<header class="band" style="padding-bottom:8px">
+  <h1>Budget-Vergleich mit dem BFS</h1>
+  <p class="sub">Dein Budget im Vergleich zum Durchschnitt der Schweizer Haushalte (Haushaltsbudgeterhebung, Bundesamt für Statistik), mit Abweichung in Franken und Prozent und deiner eigenen Teuerung über zehn Jahre.</p>
+  <p class="hf" id="hf" hidden></p>
+  <div class="bar">
+    <div><label for="ht">Vergleichsgruppe</label><select id="ht"></select></div>
+    <div class="seg" role="group" aria-label="Zeitraum"><button id="bm" aria-pressed="true">pro Monat</button><button id="by" aria-pressed="false">pro Jahr</button></div>
+  </div>
+  <div class="bar" style="margin-top:14px">
+    <label class="chk" for="ed"><input type="checkbox" id="ed"> Referenzwerte selbst anpassen</label>
+    <button class="link" id="rs">Referenz zurücksetzen</button>
+    <p class="tag" id="ex">Beispielwerte, bitte überschreiben.</p>
+  </div>
+  <p class="note" id="bn" hidden></p>
+</header>
+<section class="band res" id="sumw"><div class="sum" id="sum" aria-live="polite"></div></section>
+<section class="band"><div class="rows" id="rows"></div></section>
+<section class="band proj" id="proj" aria-live="polite"></section>
+<footer class="band foot">
+  <p><strong>Wie lesen?</strong> Referenzwerte sind Durchschnitte aller privaten Haushalte (im Mittel 2,09 Personen), nicht Medianwerte und keine Richtwerte. Einkommen wird als Bruttoeinkommen verglichen.</p>
+  <p id="wk"><strong>Wohnkosten:</strong> Richtwert der Budgetberatung Schweiz: etwa ein Viertel des Nettoeinkommens, inklusive Nebenkosten bis zu einem Drittel.<span id="bbl"></span></p>
+  <p><strong>Datenstand:</strong> Alle Referenzwerte sind amtliche BFS-Mittelwerte (Haushaltsbudgeterhebung, Stand November 2026). «Alle Haushalte» gilt für 2024, alle übrigen Gruppen sind über 2022–2024 gepoolt. Beide Zeiträume sind nicht exakt vergleichbar. Miete wird mit «Wohnen und Energie» verglichen (Miete bzw. Hypothekarzins, Nebenkosten und Energie), trage sie also inklusive Nebenkosten und Energie ein. Ferien sind Pauschalreisen plus Beherbergungsstätten, Krankenkasse die Prämie der Grundversicherung. Übrige Gruppen umfassen Schul- und Ausbildungsgebühren sowie andere Waren und Dienstleistungen.</p>
+  <p><strong>Lücken:</strong> Der Sparbetrag liegt nur für alle Haushalte, Paare unter 65, Paare ab 65 und Paare mit Kindern vor. Für Einpersonenhaushalte und Einelternhaushalte fehlt er. Du kannst die Referenz dort selbst eintragen.</p>
+  <p><strong>Teuerung:</strong> Die Projektion rechnet mit konstanten jährlichen Raten pro Gruppe. Sie ist eine Illustration und keine Prognose. Die Teuerung wird auf die Ausgaben Konsum plus Krankenkasse gerechnet.</p>
+  <p>Quelle: Bundesamt für Statistik (BFS), Haushaltsbudgeterhebung (HABE), <a href="https://statistik.admin.ch/de/asset/37023082" target="_blank" rel="noopener">Haushaltseinkommen und -ausgaben sämtlicher Haushalte</a> und <a href="https://www.bfs.admin.ch/de/newnsb/6f7-asx4KxXe" target="_blank" rel="noopener">Medienmitteilung</a>. Eigene Auswahl und Berechnung der Abweichungen.</p>
+</footer>
+
+<script>
+(function(){
+  var L=null;try{if(location.hash.indexOf("#f=")===0)L=JSON.parse(decodeURIComponent(location.hash.slice(3)))}catch(e){L=null}
+  if(!L||typeof L!=="object")L=null;
+  var MAIN=[
+    {id:"einkommen",name:"Einkommen (brutto)",ref:10449,good:true,src:"HABE 2024",ex:9200},
+    {id:"konsum",name:"Konsumausgaben",ref:5244,good:false,src:"HABE 2024",ex:4600},
+    {id:"ferien",name:"Ferien",ref:249,good:false,src:"HABE 2023, Pauschalreisen 118 + Beherbergung 131",ex:300},
+    {id:"miete",name:"Miete inkl. Nebenkosten und Energie (Wohnen und Energie)",ref:1082,good:false,src:"HABE 2023, Nettomiete/Hypothekarzins",ex:1400},
+    {id:"kk",name:"Krankenkasse (Grundversicherung)",ref:752,good:false,src:"2024, abgeleitet (7,2 % von 10'449)",derived:true,ex:430},
+    {id:"sparen",name:"Sparen",ref:1578,good:true,src:"HABE 2024",ex:1200}
+  ];
+  var EXTRA=[
+    {id:"nahrung",name:"Nahrungsmittel und alkoholfreie Getränke",ref:658,src:"2024, abgeleitet (6,3 %)",derived:true,ex:700},
+    {id:"verkehr",name:"Verkehr",ref:763,src:"2024, abgeleitet (7,3 %)",derived:true,ex:600},
+    {id:"gast",name:"Gast- und Beherbergungsstätten",ref:564,src:"2024, abgeleitet (5,4 %)",derived:true,ex:350},
+    {id:"unterhaltung",name:"Unterhaltung, Erholung, Kultur",ref:533,src:"2024, abgeleitet (5,1 %)",derived:true,ex:400},
+    {id:"gesundheit",name:"Gesundheitsausgaben (Selbstbehalt, Zusatz)",ref:251,src:"2024, abgeleitet (2,4 %)",derived:true,ex:300},
+    {id:"einrichtung",name:"Wohnungseinrichtung",ref:199,src:"2024, abgeleitet (1,9 %)",derived:true,ex:150},
+    {id:"kleider",name:"Bekleidung und Schuhe",ref:167,src:"2024, abgeleitet (1,6 %)",derived:true,ex:150},
+    {id:"nachricht",name:"Nachrichtenübermittlung",ref:157,src:"2024, abgeleitet (1,5 %)",derived:true,ex:130},
+    {id:"alk",name:"Alkohol und Tabak",ref:94,src:"2024, abgeleitet (0,9 %)",derived:true,ex:60},
+    {id:"uebrig",name:"Übrige Gruppen (Bildung, Sonstiges)",ref:312,src:"2024, Differenz zum Konsum",derived:true,ex:300}
+  ];
+  var ALL=MAIN.concat(EXTRA);
+  var POOL={
+    s64:{"einkommen":7109.2,"konsum":3620.1,"kk":396.2,"miete":1096.1,"ferien":144.2,"wohnen":1334.6,"nahrung":375.8,"verkehr":519.0,"gast":380.9,"unterhaltung":307.0,"gesundheit":129.9,"einrichtung":119.0,"kleider":101.0,"nachricht":118.1,"alk":72.2,"uebrig":162.5,"sparen":null},
+    s65:{"einkommen":5113.4,"konsum":3244.2,"kk":494.7,"miete":892.4,"ferien":123.4,"wohnen":1211.0,"nahrung":417.8,"verkehr":297.6,"gast":238.1,"unterhaltung":283.3,"gesundheit":204.0,"einrichtung":123.8,"kleider":82.1,"nachricht":124.2,"alk":66.7,"uebrig":192.5,"sparen":null},
+    p64:{"einkommen":14101.5,"konsum":6172.3,"kk":716.3,"miete":1319.7,"ferien":341.5,"wohnen":1691.2,"nahrung":649.2,"verkehr":1095.8,"gast":831.4,"unterhaltung":599.6,"gesundheit":222.3,"einrichtung":272.5,"kleider":210.8,"nachricht":179.4,"alk":116.5,"uebrig":303.7,"sparen":3013.0},
+    p65:{"einkommen":8867.4,"konsum":5089.1,"kk":879.2,"miete":743.1,"ferien":322.1,"wohnen":1197.0,"nahrung":769.7,"verkehr":642.5,"gast":546.8,"unterhaltung":562.7,"gesundheit":380.3,"einrichtung":228.6,"kleider":150.8,"nachricht":171.7,"alk":136.9,"uebrig":299.7,"sparen":457.4},
+    ep:{"einkommen":9069.1,"konsum":4998.0,"kk":719.6,"miete":1319.2,"ferien":171.2,"wohnen":1645.6,"nahrung":626.4,"verkehr":683.5,"gast":426.9,"unterhaltung":441.4,"gesundheit":208.5,"einrichtung":173.0,"kleider":173.2,"nachricht":173.7,"alk":55.1,"uebrig":390.8,"sparen":null},
+    pk:{"einkommen":15026.4,"konsum":7084.6,"kk":975.7,"miete":1278.4,"ferien":320.1,"wohnen":1704.1,"nahrung":961.6,"verkehr":1147.9,"gast":780.3,"unterhaltung":766.6,"gesundheit":280.1,"einrichtung":291.5,"kleider":274.0,"nachricht":210.9,"alk":97.3,"uebrig":570.4,"sparen":3059.8},
+    avg:{"einkommen":10448.7,"konsum":5244.3,"kk":753.2,"miete":1169.4,"ferien":259.9,"wohnen":1546.5,"nahrung":654.0,"verkehr":764.2,"gast":566.5,"unterhaltung":531.1,"gesundheit":246.9,"einrichtung":199.8,"kleider":167.6,"nachricht":161.0,"alk":94.2,"uebrig":317.1,"sparen":1578.3}
+  };
+  var TYPES=[
+    {id:"avg",name:"Alle Haushalte (Durchschnitt 2024)",ok:true,pool:"HABE 2024"},
+    {id:"s64",name:"Einpersonenhaushalt unter 65",ok:true,pool:"HABE 2022–2024, Einpersonen unter 65"},
+    {id:"s65",name:"Einpersonenhaushalt ab 65",ok:true,pool:"HABE 2022–2024, Einpersonen ab 65"},
+    {id:"p64",name:"Paarhaushalt unter 65 (ohne Kinder)",ok:true,pool:"HABE 2022–2024, Paare unter 65"},
+    {id:"p65",name:"Paarhaushalt ab 65 (ohne Kinder)",ok:true,pool:"HABE 2022–2024, Paare ab 65"},
+    {id:"ep",name:"Einelternhaushalt mit Kindern",ok:true,pool:"HABE 2022–2024, Einelternhaushalte"},
+    {id:"pk",name:"Paare mit Kindern",ok:true,pool:"HABE 2022–2024, Paare mit Kindern"}
+  ];
+  function defRef(t,it){
+    if(POOL[t]){var k=it.id==="miete"?"wohnen":it.id;return POOL[t][k]==null?null:POOL[t][k]}
+    return it.ref;
+  }
+  var KEY=L?"budget-bfs-fin-v1":"budget-bfs-v5";
+  var yearly=false, vals={}, refs={}, type="avg", edited=false, rate=1.5, rates={};
+  ALL.forEach(function(it){vals[it.id]=it.ex});
+  TYPES.forEach(function(t){refs[t.id]={};ALL.forEach(function(it){refs[t.id][it.id]=defRef(t.id,it)})});
+  var PROJ=["miete","ferien","kk","rest"];
+  PROJ.forEach(function(k){rates[k]=null});
+  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(s){if(s.vals)Object.keys(s.vals).forEach(function(k){if(typeof s.vals[k]==="number"||s.vals[k]===null)vals[k]=s.vals[k]});
+      if(s.refs)TYPES.forEach(function(t){if(s.refs[t.id])Object.keys(s.refs[t.id]).forEach(function(k){if(typeof s.refs[t.id][k]==="number"||s.refs[t.id][k]===null)refs[t.id][k]=s.refs[t.id][k]})});
+      yearly=!!s.yearly;if(TYPES.some(function(t){return t.id===s.type}))type=s.type;if(typeof s.rate==="number")rate=s.rate;
+      if(s.rates)PROJ.forEach(function(k){if(typeof s.rates[k]==="number")rates[k]=s.rates[k]});edited=!!s.edited}}catch(e){}
+  if(L){
+    var map={ink:"einkommen",kon:"konsum",fer:"ferien",mie:"miete",kk:"kk",spa:"sparen"};
+    Object.keys(map).forEach(function(k){if(typeof L[k]==="number"&&isFinite(L[k]))vals[map[k]]=Math.max(0,Math.round(L[k]))});
+    EXTRA.forEach(function(it){vals[it.id]=null});
+    if(TYPES.some(function(t){return t.id===L.type}))type=L.type;
+    yearly=false;edited=true;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({vals:vals,refs:refs,type:type,yearly:yearly,rate:rate,rates:rates,edited:edited}))}catch(e){}}
+  var f0=new Intl.NumberFormat("de-CH",{maximumFractionDigits:0});
+  var f1=new Intl.NumberFormat("de-CH",{minimumFractionDigits:1,maximumFractionDigits:1});
+  function chf(n){return "CHF "+f0.format(Math.round(n)).replace(/\u2019/g,"'")}
+  function sgn(n){return (n>0?"+":n<0?"−":"±")+f0.format(Math.abs(Math.round(n)))}
+  function m(){return yearly?12:1}
+  function val(id){return vals[id]==null?0:vals[id]}
+  function R(id){var v=refs[type][id];return v==null?null:v}
+  function cur(){return TYPES.filter(function(t){return t.id===type})[0]}
+  var rowsEl=document.getElementById("rows"), sumEl=document.getElementById("sum"), projEl=document.getElementById("proj");
+  var edit=false;
+  var sel=document.getElementById("ht");
+  TYPES.forEach(function(t){var o=document.createElement("option");o.value=t.id;o.textContent=t.name+(t.ok?"":" (Referenz von Hand)");sel.appendChild(o)});
+  sel.value=type;
+
+  if(L){
+    var hf=document.getElementById("hf"),t=[];
+    t.push("Die Werte stammen aus deinem Budget im finfire Rechner (pro Monat) und die Vergleichsgruppe passt zu Zivilstand, Kindern und Alter. Du kannst beides hier ändern.");
+    if(L.est)t.push("Das Bruttoeinkommen ist grob aus dem Nettoeinkommen geschätzt.");
+    if(L.notax)t.push("Die Steuern fehlen im Budget (Wohnort bestätigen), darum sind die Konsumausgaben zu hoch.");
+    hf.textContent=t.join(" ");hf.hidden=false;
+    if(typeof L.bbu==="string"&&/^https:\/\/budgetberatung\.ch\//.test(L.bbu)){
+      var a=document.createElement("a");a.href=L.bbu;a.target="_blank";a.rel="noopener";a.textContent="Musterbudget für deinen Haushalt"+(L.fn?" ("+String(L.fn).slice(0,60)+")":"")+" ›";
+      var sp=document.getElementById("bbl");sp.append(" ",a);
+    }
+  }
+
+  function rowHTML(it){
+    var has=vals[it.id]!=null;
+    return '<div class="head"><h2>'+it.name+'</h2><span class="tag">Referenz: '+(cur().pool&&R(it.id)!=null?cur().pool:it.src)+'</span></div>'+
+      '<div><label for="i-'+it.id+'">Dein Wert ('+(yearly?"pro Jahr":"pro Monat")+')</label><div class="inp"><span>CHF</span><input id="i-'+it.id+'" type="number" inputmode="decimal" min="0" step="10"></div></div>'+
+      '<div><label for="r-'+it.id+'">Referenz'+(type==="avg"?" (BFS-Durchschnitt)":"")+'</label><div class="inp ro" id="rw-'+it.id+'"><span>CHF</span><input id="r-'+it.id+'" type="number" inputmode="decimal" min="0" step="10" readonly></div></div>'+
+      '<div class="dev"><div class="scale"><div class="fill" id="f-'+it.id+'"></div></div><div class="devtext" id="d-'+it.id+'"></div></div>';
+  }
+  function build(){
+    rowsEl.innerHTML="";
+    function add(it){
+      var r=document.createElement("div");r.className="row";r.id="row-"+it.id;r.innerHTML=rowHTML(it);rowsEl.appendChild(r);
+      var inp=r.querySelector("#i-"+it.id), ref=r.querySelector("#r-"+it.id);
+      inp.value=vals[it.id]==null?"":Math.round(vals[it.id]*m());
+      inp.addEventListener("input",function(){var v=parseFloat(inp.value);vals[it.id]=isNaN(v)?(L&&EXTRA.indexOf(it)>=0?null:0):v/m();edited=true;document.getElementById("ex").hidden=true;save();update()});
+      ref.addEventListener("input",function(){var v=parseFloat(ref.value);refs[type][it.id]=isNaN(v)?0:v/m();save();update()});
+    }
+    MAIN.forEach(add);
+    var g=document.createElement("h3");g.className="grp";g.textContent="Konsum im Detail (optional)";rowsEl.appendChild(g);
+    EXTRA.forEach(add);
+    document.getElementById("ex").hidden=edited;
+    setEdit(edit);
+  }
+  function setEdit(on){
+    edit=on;
+    ALL.forEach(function(it){var r=document.getElementById("r-"+it.id),w=document.getElementById("rw-"+it.id);
+      if(!r)return;r.readOnly=!on;w.className="inp"+(on?"":" ro")});
+  }
+  function update(){
+    var k=m(),tot={};
+    ALL.forEach(function(it){
+      var has=vals[it.id]!=null,v=val(it.id)*k, ref=(R(it.id)||0)*k, d=v-ref, p=ref?d/ref*100:0;
+      tot[it.id]={v:v,ref:ref,d:d,p:p};
+      var ri=document.getElementById("r-"+it.id);
+      if(ri&&document.activeElement!==ri)ri.value=R(it.id)==null?"":Math.round(ref);
+      var fl=document.getElementById("f-"+it.id),dt=document.getElementById("d-"+it.id);
+      if(!has){fl.style.width="0";dt.innerHTML='<span class="tag">Nicht erfasst: Wert eintragen, um zu vergleichen.</span>';return}
+      if(R(it.id)==null){fl.style.width="0";dt.innerHTML='<span class="tag">Für diese Gruppe fehlt die Referenz (nicht in der Tabelle). Du kannst sie oben selbst eintragen.</span>';tot[it.id]={v:v,ref:null,d:0,p:0};return}
+      var c=Math.max(-100,Math.min(100,p)),better=it.good?d>=0:d<=0;
+      fl.style.left=(c>=0?50:50+c/2)+"%";fl.style.width=Math.abs(c)/2+"%";fl.style.background=better?"var(--go)":"var(--red)";
+      dt.innerHTML=
+        '<span>Abweichung <strong class="'+(better?"good":"warn")+'">'+sgn(d)+' CHF</strong></span>'+
+        '<span><strong class="'+(better?"good":"warn")+'">'+(p>0?"+":p<0?"−":"±")+f0.format(Math.abs(Math.round(p)))+' %</strong> '+(d>0?"über":d<0?"unter":"gleich wie")+' der Referenz</span>';
+    });
+    var inc=tot.einkommen.v, sq=inc?tot.sparen.v/inc*100:0, mq=inc?tot.miete.v/inc*100:0;
+    var ri=tot.einkommen.ref, rq=ri&&tot.sparen.ref!=null?tot.sparen.ref/ri*100:null, mrq=ri&&tot.miete.ref!=null?tot.miete.ref/ri*100:null;
+    function pc(x){return f1.format(x)+" %"}
+    sumEl.innerHTML=
+      '<div><div class="k">Sparquote</div><div class="v">'+pc(sq)+'</div><div class="s">Referenz '+(rq==null?"nicht verfügbar":pc(rq))+'</div></div>'+
+      '<div><div class="k">Mietquote</div><div class="v">'+pc(mq)+'</div><div class="s">Referenz '+(mrq==null?"nicht verfügbar":pc(mrq))+'</div></div>'+
+      '<div><div class="k">Sparen vs. Referenz</div><div class="v">'+(tot.sparen.ref==null?"–":sgn(tot.sparen.d)+" CHF")+'</div><div class="s">'+(yearly?"pro Jahr":"pro Monat")+'</div></div>';
+    projection();
+  }
+  var LAB={miete:"Miete",ferien:"Ferien",kk:"Krankenkasse",rest:"Übriger Konsum"};
+  function groups(src){
+    var rest=Math.max(0,src("konsum")-src("miete")-src("ferien"));
+    return {miete:src("miete"),ferien:src("ferien"),kk:src("kk"),rest:rest};
+  }
+  function rt(k){return rates[k]==null?rate:rates[k]}
+  function simulate(g){
+    var s0=0,pts=[];
+    PROJ.forEach(function(k){s0+=g[k]});
+    for(var y=0;y<=10;y++){var s=0;PROJ.forEach(function(k){s+=g[k]*Math.pow(1+rt(k)/100,y)});pts.push(s0?s/s0*100:100)}
+    return {s0:s0,s10:s0*pts[10]/100,pts:pts};
+  }
+  var projBuilt=false;
+  function projection(){
+    var own=groups(val), avg=groups(function(id){return R(id)||0});
+    var a=simulate(own), b=simulate(avg), k=m();
+    var effA=a.s0?(Math.pow(a.pts[10]/100,0.1)-1)*100:0, effB=b.s0?(Math.pow(b.pts[10]/100,0.1)-1)*100:0;
+    var kauf=1000/(a.pts[10]/100);
+    if(!projBuilt){
+      var html='<h2 style="font-size:26px">Individuelle Teuerung</h2><p class="sub">Annahme: konstante Jahresrate je Gruppe, 10 Jahre. Deine Gewichte stammen aus deinen Eingaben, die der Referenz aus den BFS-Werten.</p><div class="rates" id="rt">';
+      html+='<div><label for="rg">Teuerung allgemein</label><div class="inp"><input id="rg" type="number" step="0.1" value="'+rate+'"><span>% p. a.</span></div></div>';
+      PROJ.forEach(function(kk){html+='<div><label for="rt-'+kk+'">'+LAB[kk]+'</label><div class="inp"><input id="rt-'+kk+'" type="number" step="0.1" placeholder="allgemein"'+(rates[kk]==null?'':' value="'+rates[kk]+'"')+'><span>% p. a.</span></div></div>'});
+      html+='</div><div id="pout"></div>';
+      projEl.innerHTML=html;
+      document.getElementById("rg").addEventListener("input",function(e){var v=parseFloat(e.target.value);rate=isNaN(v)?0:v;save();projection()});
+      PROJ.forEach(function(kk){document.getElementById("rt-"+kk).addEventListener("input",function(e){var v=parseFloat(e.target.value);rates[kk]=isNaN(v)?null:v;save();projection()})});
+      projBuilt=true;
+    }
+    document.getElementById("pout").innerHTML=
+      '<div class="res sum" style="padding:20px 24px">'+
+      '<div><div class="k">Teuerung p. a. (effektiv)</div><div class="v">'+f1.format(effA)+' %</div><div class="s">Referenz-Warenkorb: '+f1.format(effB)+' %</div></div>'+
+      '<div><div class="k">Ausgaben in 10 Jahren</div><div class="v">'+chf(a.s10*k)+'</div><div class="s">heute '+chf(a.s0*k)+' '+(yearly?"pro Jahr":"pro Monat")+'</div></div>'+
+      '<div><div class="k">Kaufkraft von CHF 1\'000</div><div class="v">'+chf(kauf)+'</div><div class="s">in 10 Jahren, mit deinem Warenkorb</div></div></div>'+
+      chart(a.pts,b.pts)+
+      '<div class="legend"><span><i style="background:var(--ink)"></i>dein Warenkorb</span><span><i style="background:var(--mut)"></i>Referenz-Warenkorb</span></div>'+
+      '<p class="tag" style="margin-top:8px">Preisniveau heute = 100. Weichen die Raten der Gruppen nicht voneinander ab, sind beide Linien gleich.</p>';
+  }
+  function chart(p1,p2){
+    var W=640,H=220,Lf=40,Rr=14,T=14,B=26,all=p1.concat(p2),mn=Math.floor(Math.min.apply(null,all)/5)*5,mx=Math.ceil(Math.max.apply(null,all)/5)*5;
+    if(mn>100)mn=100;if(mx<=mn)mx=mn+5;
+    function x(i){return Lf+i*(W-Lf-Rr)/10}
+    function y(v){return T+(mx-v)*(H-T-B)/(mx-mn)}
+    function path(p){return p.map(function(v,i){return (i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)}).join(" ")}
+    var g="",step=(mx-mn)/4;
+    for(var i=0;i<=4;i++){var v=mn+step*i;g+='<line x1="'+Lf+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(Lf-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+f0.format(Math.round(v*10)/10)+'</text>'}
+    for(var j=0;j<=10;j+=2)g+='<text x="'+x(j)+'" y="'+(H-8)+'" text-anchor="middle">'+j+'</text>';
+    return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Preisniveau über zehn Jahre">'+g+
+      '<path d="'+path(p2)+'" fill="none" stroke="var(--mut)" stroke-width="2.5" stroke-dasharray="5 4"/>'+
+      '<path d="'+path(p1)+'" fill="none" stroke="var(--ink)" stroke-width="3.5"/>'+
+      '<circle cx="'+x(10)+'" cy="'+y(p1[10])+'" r="5" fill="var(--go)" stroke="var(--ink)" stroke-width="2"/></svg>';
+  }
+  function banner(){
+    var t=cur(), b=document.getElementById("bn");
+    b.hidden=t.ok;
+    if(!t.ok)b.textContent="Für «"+t.name+"» sind noch keine BFS-Werte hinterlegt.";
+  }
+  function setMode(y){
+    yearly=y;save();
+    document.getElementById("bm").setAttribute("aria-pressed",String(!y));
+    document.getElementById("by").setAttribute("aria-pressed",String(y));
+    build();update();
+  }
+  document.getElementById("bm").onclick=function(){setMode(false)};
+  document.getElementById("by").onclick=function(){setMode(true)};
+  sel.addEventListener("change",function(){type=sel.value;save();banner();build();setEdit(document.getElementById("ed").checked);update()});
+  document.getElementById("ed").addEventListener("change",function(e){setEdit(e.target.checked)});
+  document.getElementById("rs").onclick=function(){ALL.forEach(function(it){refs[type][it.id]=defRef(type,it)});save();update()};
+  document.getElementById("bm").setAttribute("aria-pressed",String(!yearly));
+  document.getElementById("by").setAttribute("aria-pressed",String(yearly));
+  banner();build();update();
+})();
+</script>
+</body></html>
